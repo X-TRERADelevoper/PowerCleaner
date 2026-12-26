@@ -1,0 +1,8 @@
+*.exe
+*.log
+*.quarantine
+*.meta
+Quarantine/
+settings.ini
+hashes.txt
+whitelist.txt
