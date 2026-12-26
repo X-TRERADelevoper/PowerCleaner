@@ -33,3 +33,7 @@ Found a bug? Open an issue.
 MIT
 
 Made by X-TRERA
+
+## Credits
+
+Built by X-TRERA with help from Claude, an AI model by Anthropic, which wrote much of the code and docs.
