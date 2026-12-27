@@ -14,9 +14,9 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("PowerCleaner Setup")]
 [assembly: System.Reflection.AssemblyProduct("PowerCleaner")]
 [assembly: System.Reflection.AssemblyCompany("X-TRERA")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.1.0-beta-20261226")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.2.0-beta-20261227")]
 
 namespace PowerCleanerSetup
 {
@@ -137,7 +137,7 @@ namespace PowerCleanerSetup
             english = language.SelectedIndex == 1;
             Text = T("Установщик PowerCleaner", "PowerCleaner Setup");
             title.Text = Text;
-            Text += " 0.1.0-beta-20261226";
+            Text += " 0.2.0-beta-20261227";
             langLabel.Text = T("Язык:", "Language:");
             hint.Text = T("Папка установки:", "Install folder:");
             browse.Text = T("Обзор...", "Browse...");
@@ -305,7 +305,7 @@ namespace PowerCleanerSetup
             using (RegistryKey k = root.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PowerCleaner"))
             {
                 k.SetValue("DisplayName", "PowerCleaner");
-                k.SetValue("DisplayVersion", "0.1.0-beta-20261226");
+                k.SetValue("DisplayVersion", "0.2.0-beta-20261227");
                 k.SetValue("Publisher", "X-TRERA");
                 k.SetValue("InstallLocation", dir);
                 k.SetValue("DisplayIcon", icon);
