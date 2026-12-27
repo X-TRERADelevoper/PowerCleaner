@@ -19,9 +19,9 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("PowerCleaner")]
 [assembly: System.Reflection.AssemblyProduct("PowerCleaner")]
 [assembly: System.Reflection.AssemblyCompany("X-TRERA")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.1.0-beta-20261226")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.2.0-beta-20261227")]
 
 namespace PowerCleanerApp
 {
@@ -53,13 +53,27 @@ namespace PowerCleanerApp
             }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainForm());
+            do
+            {
+                MainForm.Reopen = false;
+                Application.Run(new MainForm());
+            }
+            while (MainForm.Reopen);
+        }
+    }
+
+    static class L
+    {
+        public static string T(string ru, string en)
+        {
+            return Settings.English ? en : ru;
         }
     }
 
     static class Settings
     {
         public static bool Light = false;
+        public static bool English = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "ru";
         public static int Threshold = 50;
         public static int MaxPeMb = 20;
         public static bool Entropy = true;
@@ -84,6 +98,7 @@ namespace PowerCleanerApp
                     int v;
                     if (kv.Length != 2 || !int.TryParse(kv[1], out v)) continue;
                     if (kv[0] == "Light") Light = v == 1;
+                    if (kv[0] == "English") English = v == 1;
                     if (kv[0] == "Threshold") Threshold = Math.Max(30, Math.Min(100, v));
                     if (kv[0] == "MaxPeMb") MaxPeMb = Math.Max(1, Math.Min(100, v));
                     if (kv[0] == "Entropy") Entropy = v == 1;
@@ -93,13 +108,13 @@ namespace PowerCleanerApp
                     if (kv[0] == "SkipWindows") SkipWindows = v == 1;
                 }
             }
-            catch (Exception ex) { Engine.Log("Настройки: " + ex.Message); }
+            catch (Exception ex) { Engine.Log(L.T("Настройки: ", "Settings: ") + ex.Message); }
         }
 
         public static void Save()
         {
             File.WriteAllLines(FileName, new string[] {
-                "Light=" + (Light ? 1 : 0), "Threshold=" + Threshold, "MaxPeMb=" + MaxPeMb,
+                "Light=" + (Light ? 1 : 0), "English=" + (English ? 1 : 0), "Threshold=" + Threshold, "MaxPeMb=" + MaxPeMb,
                 "Entropy=" + (Entropy ? 1 : 0), "Signature=" + (Signature ? 1 : 0), "Sound=" + (Sound ? 1 : 0),
                 "Processes=" + (Processes ? 1 : 0), "SkipWindows=" + (SkipWindows ? 1 : 0) });
         }
@@ -204,8 +219,8 @@ namespace PowerCleanerApp
                 r.Hash = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
             }
             if (whiteHashes.Contains(r.Hash)) return null;
-            if (badHashes.Contains(r.Hash)) Add(r, 100, "хэш в базе угроз");
-            if (HasDoubleExtension(info.Name)) Add(r, 55, "двойное расширение");
+            if (badHashes.Contains(r.Hash)) Add(r, 100, L.T("хэш в базе угроз", "known threat hash"));
+            if (HasDoubleExtension(info.Name)) Add(r, 55, L.T("двойное расширение", "double extension"));
 
             string ext = info.Extension.ToLowerInvariant();
             bool peExt = ext == ".exe" || ext == ".dll" || ext == ".scr" || ext == ".sys" || ext == ".cpl";
@@ -253,7 +268,7 @@ namespace PowerCleanerApp
                 double p = (double)c / data.Length;
                 entropy -= p * Math.Log(p, 2);
             }
-            if (Settings.Entropy && entropy >= 7.2) Add(r, 35, "энтропия " + entropy.ToString("F2"));
+            if (Settings.Entropy && entropy >= 7.2) Add(r, 35, L.T("энтропия ", "entropy ") + entropy.ToString("F2"));
 
             string text = Encoding.ASCII.GetString(data);
             string[] apis = new string[] { "VirtualAllocEx", "WriteProcessMemory", "CreateRemoteThread",
@@ -269,7 +284,7 @@ namespace PowerCleanerApp
             try
             {
                 X509Certificate.CreateFromSignedFile(r.Path);
-                Add(r, -25, "есть подпись (не проверяется)");
+                Add(r, -25, L.T("есть подпись (не проверяется)", "has a signature (not verified)"));
             }
             catch (CryptographicException) { }
         }
@@ -281,11 +296,11 @@ namespace PowerCleanerApp
             string[] weak = new string[] { "frombase64string", "bcdedit /set", "downloadstring", "wscript.shell" };
             foreach (string t in strong)
             {
-                if (text.Contains(t)) Add(r, 50, "токен: " + t);
+                if (text.Contains(t)) Add(r, 50, L.T("токен: ", "token: ") + t);
             }
             foreach (string t in weak)
             {
-                if (text.Contains(t)) Add(r, 25, "токен: " + t);
+                if (text.Contains(t)) Add(r, 25, L.T("токен: ", "token: ") + t);
             }
         }
 
@@ -326,20 +341,20 @@ namespace PowerCleanerApp
                 }
                 throw;
             }
-            Log("Карантин: " + r.Path);
+            Log(L.T("Карантин: ", "Quarantined: ") + r.Path);
         }
 
         public static void Restore(string meta)
         {
             string[] info = File.ReadAllLines(meta);
             string data = Path.ChangeExtension(meta, ".quarantine");
-            if (info.Length == 0 || !File.Exists(data)) throw new IOException("Данные карантина повреждены.");
-            if (File.Exists(info[0])) throw new IOException("По этому пути уже есть файл.");
+            if (info.Length == 0 || !File.Exists(data)) throw new IOException(L.T("Данные карантина повреждены.", "Quarantine data is damaged."));
+            if (File.Exists(info[0])) throw new IOException(L.T("По этому пути уже есть файл.", "A file already exists at this path."));
             Directory.CreateDirectory(Path.GetDirectoryName(info[0]));
             XorCopy(data, info[0]);
             File.Delete(data);
             File.Delete(meta);
-            Log("Восстановлен: " + info[0]);
+            Log(L.T("Восстановлен: ", "Restored: ") + info[0]);
         }
     }
 
@@ -371,6 +386,31 @@ namespace PowerCleanerApp
             using (GraphicsPath path = Round(r, radius))
             using (Brush b = new SolidBrush(color)) g.FillPath(b, path);
         }
+
+        public static Color Mix(Color c, Color other, float amount)
+        {
+            return Color.FromArgb(c.A, (int)(c.R + (other.R - c.R) * amount),
+                (int)(c.G + (other.G - c.G) * amount), (int)(c.B + (other.B - c.B) * amount));
+        }
+
+        // Объёмная плашка: тень, боковая грань, лицевая сторона с градиентом и бликом.
+        public static void Raised(Graphics g, Rectangle face, int radius, Color color, int depth)
+        {
+            for (int i = 3; i >= 1; i--)
+            {
+                Rectangle shadow = new Rectangle(face.X + 1, face.Y + depth + i, face.Width - 1, face.Height);
+                Fill(g, shadow, radius, Color.FromArgb(22, 0, 0, 0));
+            }
+            Rectangle side = new Rectangle(face.X, face.Y + depth, face.Width, face.Height);
+            Fill(g, side, radius, Mix(color, Color.Black, 0.35F));
+            using (GraphicsPath path = Round(face, radius))
+            using (LinearGradientBrush brush = new LinearGradientBrush(face, Mix(color, Color.White, 0.18F), color, 90F))
+            using (Pen shine = new Pen(Color.FromArgb(55, 255, 255, 255)))
+            {
+                g.FillPath(brush, path);
+                g.DrawPath(shine, path);
+            }
+        }
     }
 
     // Кнопка-пилюля: при нажатии форма становится более квадратной, как в Material 3 Expressive.
@@ -399,10 +439,11 @@ namespace PowerCleanerApp
                 fill = Color.FromArgb(70, 128, 128, 128);
                 text = Color.Gray;
             }
-            Rectangle r = new Rectangle(0, 0, Width - 1, Height - 1);
-            Shapes.Fill(e.Graphics, r, down ? 10 : Height / 2, fill);
+            int lift = down || !Enabled ? 1 : 5;
+            Rectangle r = new Rectangle(1, 5 - lift, Width - 3, Height - 10);
+            Shapes.Raised(e.Graphics, r, down ? 10 : r.Height / 2, fill, lift);
             TextFormatFlags align = TextAlign == ContentAlignment.MiddleLeft ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter;
-            Rectangle area = new Rectangle(18, 0, Width - 36, Height);
+            Rectangle area = new Rectangle(18, r.Y, Width - 36, r.Height);
             if (align == TextFormatFlags.HorizontalCenter) area = r;
             TextRenderer.DrawText(e.Graphics, Text, Font, area, text, align | TextFormatFlags.VerticalCenter);
             if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(r, -10, -6));
@@ -416,7 +457,7 @@ namespace PowerCleanerApp
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             e.Graphics.Clear(Parent.BackColor);
-            Shapes.Fill(e.Graphics, new Rectangle(0, 0, Width - 1, Height - 1), 26, BackColor);
+            Shapes.Raised(e.Graphics, new Rectangle(1, 0, Width - 3, Height - 10), 24, BackColor, 6);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -486,14 +527,29 @@ namespace PowerCleanerApp
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             Color c = score < 0 ? Track : score >= 80 ? Color.FromArgb(46, 204, 113) : score >= 50 ? Color.Gold : Color.OrangeRed;
             PointF[] points = new PointF[180];
-            float radius = Math.Min(Width, Height) / 2F - 2;
+            float radius = Math.Min(Width, Height) / 2F - 5;
             for (int i = 0; i < points.Length; i++)
             {
                 double a = i * 2 * Math.PI / points.Length;
                 double r = radius * (0.93 + 0.07 * Math.Cos(12 * a));
                 points[i] = new PointF((float)(Width / 2F + r * Math.Cos(a)), (float)(Height / 2F + r * Math.Sin(a)));
             }
-            using (Brush b = new SolidBrush(c)) e.Graphics.FillPolygon(b, points);
+            Matrix move = new Matrix();
+            move.Translate(0, -3);
+            move.TransformPoints(points);
+            using (GraphicsPath face = new GraphicsPath())
+            {
+                face.AddPolygon(points);
+                using (GraphicsPath side = (GraphicsPath)face.Clone())
+                {
+                    Matrix down = new Matrix();
+                    down.Translate(0, 6);
+                    side.Transform(down);
+                    using (Brush dark = new SolidBrush(Shapes.Mix(c, Color.Black, 0.4F))) e.Graphics.FillPath(dark, side);
+                }
+                using (LinearGradientBrush brush = new LinearGradientBrush(ClientRectangle, Shapes.Mix(c, Color.White, 0.35F), c, 90F))
+                    e.Graphics.FillPath(brush, face);
+            }
             using (Font f = new Font("Segoe UI", 26F, FontStyle.Bold))
             {
                 TextRenderer.DrawText(e.Graphics, score < 0 ? "..." : score.ToString(), f, ClientRectangle,
@@ -520,6 +576,7 @@ namespace PowerCleanerApp
         WavyBar progress;
         Panel content;
         volatile bool stop;
+        public static bool Reopen;
         int lastThreats = -1;
         int scanned, skipped;
 
@@ -528,7 +585,8 @@ namespace PowerCleanerApp
 
         public MainForm()
         {
-            Text = "PowerCleaner 0.1.0-beta-20261226";
+            Settings.Load();
+            Text = "PowerCleaner 0.2.0-beta-20261227";
             ClientSize = new Size(1040, 660);
             MinimumSize = new Size(1056, 600);
             BackColor = back;
@@ -545,30 +603,30 @@ namespace PowerCleanerApp
             Label logo = MakeLabel(side, "PowerCleaner", 18, 20, 200, 40, 17F, accent);
             logo.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
 
-            MakeLabel(side, "0.1.0-beta-20261226", 20, 58, 195, 18, 8F, Color.Gray);
-            Nav(side, "Полная проверка", 80, OnFull, true);
-            Nav(side, "Проверить папку", 132, OnScan, false);
-            Nav(side, "Автозапуск", 184, OnAutorun, false);
-            Nav(side, "Мониторинг", 236, OnMonitor, false);
-            Nav(side, "Карантин", 288, OnRestore, false);
-            Nav(side, "Очистить Temp", 340, OnClean, false);
-            Nav(side, "Обновить здоровье", 392, delegate(object s, EventArgs e) { RefreshHealth(); }, false);
+            MakeLabel(side, "0.2.0-beta-20261227", 20, 58, 195, 18, 8F, Color.Gray);
+            Nav(side, L.T("Полная проверка", "Full scan"), 80, OnFull, true);
+            Nav(side, L.T("Проверить папку", "Scan folder"), 132, OnScan, false);
+            Nav(side, L.T("Автозапуск", "Autorun"), 184, OnAutorun, false);
+            Nav(side, L.T("Мониторинг", "Monitoring"), 236, OnMonitor, false);
+            Nav(side, L.T("Карантин", "Quarantine"), 288, OnRestore, false);
+            Nav(side, L.T("Очистить Temp", "Clean Temp"), 340, OnClean, false);
+            Nav(side, L.T("Обновить здоровье", "Refresh health"), 392, delegate(object s, EventArgs e) { RefreshHealth(); }, false);
 
-            Nav(side, "Настройки", 444, OnSettings, false);
+            Nav(side, L.T("Настройки", "Settings"), 444, OnSettings, false);
 
             content = new Panel();
             content.SetBounds(220, 0, 820, 660);
             content.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             Controls.Add(content);
 
-            MakeLabel(content, "Здоровье системы", 20, 16, 400, 30, 14F, Color.White);
+            MakeLabel(content, L.T("Здоровье системы", "System health"), 20, 16, 400, 30, 14F, Color.White);
             ring = new Ring();
             ring.SetBounds(20, 54, 124, 124);
             content.Controls.Add(ring);
             diskCard = Card(160);
             ramCard = Card(375);
             tempCard = Card(590);
-            advice = MakeLabel(content, "Оцениваю состояние...", 162, 142, 640, 62, 9F, Color.Silver);
+            advice = MakeLabel(content, L.T("Оцениваю состояние...", "Checking..."), 162, 142, 640, 62, 9F, Color.Silver);
 
             list = new DarkList();
             list.View = View.Details;
@@ -578,9 +636,9 @@ namespace PowerCleanerApp
             list.BorderStyle = BorderStyle.None;
             list.BackColor = panel;
             list.ForeColor = Color.White;
-            list.Columns.Add("Файл или объект", 420);
-            list.Columns.Add("Баллы", 60);
-            list.Columns.Add("Причина", 295);
+            list.Columns.Add(L.T("Файл или объект", "File or item"), 420);
+            list.Columns.Add(L.T("Баллы", "Score"), 60);
+            list.Columns.Add(L.T("Причина", "Reason"), 295);
             list.OwnerDraw = true;
             list.DrawColumnHeader += delegate(object s, DrawListViewColumnHeaderEventArgs e)
             {
@@ -601,6 +659,11 @@ namespace PowerCleanerApp
                     list.Region = new Region(path);
             };
             content.Controls.Add(list);
+            content.Paint += delegate(object s, PaintEventArgs e)
+            {
+                Shapes.Raised(e.Graphics, Rectangle.Inflate(list.Bounds, 3, 3), 25, panel, 6);
+            };
+            content.Resize += delegate(object s, EventArgs e) { content.Invalidate(); };
             list.Width -= 1;
             list.Width += 1;
 
@@ -610,14 +673,14 @@ namespace PowerCleanerApp
             progress.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             content.Controls.Add(progress);
 
-            status = MakeLabel(content, "Готов к работе", 20, 574, 780, 22, 9F, accent);
+            status = MakeLabel(content, L.T("Готов к работе", "Ready"), 20, 574, 780, 22, 9F, accent);
             status.AutoEllipsis = true;
             status.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
-            Button quarantine = MakeButton(content, "В карантин", 20, 604, 160, OnQuarantine);
+            Button quarantine = MakeButton(content, L.T("В карантин", "Quarantine"), 20, 604, 160, OnQuarantine);
             quarantine.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             menu.Add(quarantine);
-            stopButton = MakeButton(content, "Стоп", 192, 604, 110, delegate(object s, EventArgs e) { stop = true; });
+            stopButton = MakeButton(content, L.T("Стоп", "Stop"), 192, 604, 110, delegate(object s, EventArgs e) { stop = true; });
             stopButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             stopButton.Enabled = false;
 
@@ -625,7 +688,6 @@ namespace PowerCleanerApp
             sign.TextAlign = ContentAlignment.BottomRight;
             sign.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
 
-            Settings.Load();
             ApplyTheme();
 
             Shown += delegate(object s, EventArgs e) { RefreshHealth(); };
@@ -754,15 +816,15 @@ namespace PowerCleanerApp
         void OpenList(string name)
         {
             try { Process.Start("notepad.exe", "\"" + Path.Combine(Engine.BaseDir, name) + "\""); }
-            catch (Exception ex) { status.Text = "Ошибка: " + ex.Message; }
+            catch (Exception ex) { status.Text = L.T("Ошибка: ", "Error: ") + ex.Message; }
         }
 
         void OnSettings(object sender, EventArgs e)
         {
             using (Form box = new Form())
             {
-                box.Text = "Настройки";
-                box.ClientSize = new Size(460, 420);
+                box.Text = L.T("Настройки", "Settings");
+                box.ClientSize = new Size(460, 454);
                 box.FormBorderStyle = FormBorderStyle.FixedDialog;
                 box.MaximizeBox = false;
                 box.MinimizeBox = false;
@@ -772,29 +834,39 @@ namespace PowerCleanerApp
                 box.Font = Font;
                 box.Icon = Icon;
 
-                MakeLabel(box, "Тема:", 20, 19, 120, 24, 9.5F, fore);
+                MakeLabel(box, L.T("Тема:", "Theme:"), 20, 19, 120, 24, 9.5F, fore);
                 ComboBox theme = new ComboBox();
                 theme.DropDownStyle = ComboBoxStyle.DropDownList;
-                theme.Items.AddRange(new object[] { "Тёмная", "Светлая" });
+                theme.Items.AddRange(new object[] { L.T("Тёмная", "Dark"), L.T("Светлая", "Light") });
                 theme.SelectedIndex = Settings.Light ? 1 : 0;
                 theme.SetBounds(270, 16, 160, 26);
                 box.Controls.Add(theme);
 
-                NumericUpDown threshold = Number(box, "Порог срабатывания (меньше = строже)", Settings.Threshold, 30, 100, 54);
-                NumericUpDown maxPe = Number(box, "Анализировать программы до, МБ", Settings.MaxPeMb, 1, 100, 88);
-                CheckBox entropy = Option(box, "Проверять энтропию", Settings.Entropy, 126);
-                CheckBox signature = Option(box, "Снижать баллы за цифровую подпись", Settings.Signature, 154);
-                CheckBox sound = Option(box, "Звук при угрозе во время мониторинга", Settings.Sound, 182);
-                CheckBox processes = Option(box, "Полная проверка: запущенные процессы", Settings.Processes, 210);
-                CheckBox skipWindows = Option(box, "Полная проверка: пропускать папку Windows", Settings.SkipWindows, 238);
+                MakeLabel(box, "Язык / Language:", 20, 53, 200, 24, 9.5F, fore);
+                ComboBox language = new ComboBox();
+                language.DropDownStyle = ComboBoxStyle.DropDownList;
+                language.Items.AddRange(new object[] { "Русский", "English" });
+                language.SelectedIndex = Settings.English ? 1 : 0;
+                language.SetBounds(270, 50, 160, 26);
+                box.Controls.Add(language);
 
-                Button white = MakeButton(box, "Белый список", 20, 284, 200, delegate(object s, EventArgs a) { OpenList("whitelist.txt"); });
-                Button bad = MakeButton(box, "База хэшей", 240, 284, 200, delegate(object s, EventArgs a) { OpenList("hashes.txt"); });
-                Button save = MakeButton(box, "Сохранить", 148, 356, 164, delegate(object s, EventArgs a) { });
+                NumericUpDown threshold = Number(box, L.T("Порог срабатывания (меньше = строже)", "Detection threshold (lower = stricter)"), Settings.Threshold, 30, 100, 88);
+                NumericUpDown maxPe = Number(box, L.T("Анализировать программы до, МБ", "Analyze programs up to, MB"), Settings.MaxPeMb, 1, 100, 122);
+                CheckBox entropy = Option(box, L.T("Проверять энтропию", "Check entropy"), Settings.Entropy, 160);
+                CheckBox signature = Option(box, L.T("Снижать баллы за цифровую подпись", "Lower score for digital signature"), Settings.Signature, 188);
+                CheckBox sound = Option(box, L.T("Звук при угрозе во время мониторинга", "Sound on threat while monitoring"), Settings.Sound, 216);
+                CheckBox processes = Option(box, L.T("Полная проверка: запущенные процессы", "Full scan: running processes"), Settings.Processes, 244);
+                CheckBox skipWindows = Option(box, L.T("Полная проверка: пропускать папку Windows", "Full scan: skip Windows folder"), Settings.SkipWindows, 272);
+
+                Button white = MakeButton(box, L.T("Белый список", "Whitelist"), 20, 318, 200, delegate(object s, EventArgs a) { OpenList("whitelist.txt"); });
+                Button bad = MakeButton(box, L.T("База хэшей", "Hash database"), 240, 318, 200, delegate(object s, EventArgs a) { OpenList("hashes.txt"); });
+                Button save = MakeButton(box, L.T("Сохранить", "Save"), 148, 390, 164, delegate(object s, EventArgs a) { });
                 save.DialogResult = DialogResult.OK;
                 box.AcceptButton = save;
 
                 if (box.ShowDialog(this) != DialogResult.OK) return;
+                bool languageChanged = Settings.English != (language.SelectedIndex == 1);
+                Settings.English = language.SelectedIndex == 1;
                 Settings.Light = theme.SelectedIndex == 1;
                 Settings.Threshold = (int)threshold.Value;
                 Settings.MaxPeMb = (int)maxPe.Value;
@@ -807,9 +879,14 @@ namespace PowerCleanerApp
                 try
                 {
                     Settings.Save();
-                    status.Text = "Настройки сохранены";
+                    status.Text = L.T("Настройки сохранены", "Settings saved");
                 }
-                catch (Exception ex) { status.Text = "Не удалось сохранить настройки: " + ex.Message; }
+                catch (Exception ex) { status.Text = L.T("Не удалось сохранить настройки: ", "Could not save settings: ") + ex.Message; }
+                if (languageChanged)
+                {
+                    Reopen = true;
+                    BeginInvoke((MethodInvoker)delegate { Close(); });
+                }
             }
         }
 
@@ -822,8 +899,8 @@ namespace PowerCleanerApp
                 try { MeasureHealth(threats); }
                 catch (Exception ex)
                 {
-                    Engine.Log("Здоровье: " + ex.Message);
-                    Ui(delegate { advice.Text = "Не удалось оценить состояние: " + ex.Message; });
+                    Engine.Log(L.T("Здоровье: ", "Health: ") + ex.Message);
+                    Ui(delegate { advice.Text = L.T("Не удалось оценить состояние: ", "Could not check health: ") + ex.Message; });
                 }
             });
         }
@@ -835,44 +912,44 @@ namespace PowerCleanerApp
 
             DriveInfo drive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory));
             int freePercent = (int)(drive.AvailableFreeSpace * 100 / drive.TotalSize);
-            string disk = "Диск " + drive.Name + Environment.NewLine + "Свободно " +
-                (drive.AvailableFreeSpace / 1073741824) + " ГБ (" + freePercent + "%)";
-            if (freePercent < 10) { score -= 20; tips.Add("мало места на диске"); }
-            else if (freePercent < 20) { score -= 10; tips.Add("место на диске заканчивается"); }
+            string disk = L.T("Диск ", "Drive ") + drive.Name + Environment.NewLine + L.T("Свободно ", "Free ") +
+                (drive.AvailableFreeSpace / 1073741824) + L.T(" ГБ (", " GB (") + freePercent + "%)";
+            if (freePercent < 10) { score -= 20; tips.Add(L.T("мало места на диске", "low disk space")); }
+            else if (freePercent < 20) { score -= 10; tips.Add(L.T("место на диске заканчивается", "disk space is running out")); }
 
             MemoryStatus m = new MemoryStatus();
             GlobalMemoryStatusEx(m);
-            string ram = "Память" + Environment.NewLine + "Занято " + m.Load + "%";
-            if (m.Load > 90) { score -= 15; tips.Add("память почти заполнена"); }
-            else if (m.Load > 80) { score -= 5; tips.Add("высокая загрузка памяти"); }
+            string ram = L.T("Память", "Memory") + Environment.NewLine + L.T("Занято ", "Used ") + m.Load + "%";
+            if (m.Load > 90) { score -= 15; tips.Add(L.T("память почти заполнена", "memory is almost full")); }
+            else if (m.Load > 80) { score -= 5; tips.Add(L.T("высокая загрузка памяти", "high memory usage")); }
 
             long temp = FolderSize(Path.GetTempPath()) +
                 FolderSize(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp"));
             long mb = temp / 1048576;
-            string tempText = "Временные файлы" + Environment.NewLine + mb + " МБ";
-            if (mb > 1024) { score -= 10; tips.Add("очистите временные файлы"); }
+            string tempText = L.T("Временные файлы", "Temporary files") + Environment.NewLine + mb + L.T(" МБ", " MB");
+            if (mb > 1024) { score -= 10; tips.Add(L.T("очистите временные файлы", "clean temporary files")); }
             else if (mb > 300) score -= 5;
 
             string policy = "SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\";
             if (RegValue(policy + "StandardProfile", "EnableFirewall") == 0 || RegValue(policy + "PublicProfile", "EnableFirewall") == 0)
             {
                 score -= 20;
-                tips.Add("брандмауэр Windows выключен");
+                tips.Add(L.T("брандмауэр Windows выключен", "Windows Firewall is off"));
             }
             if (RegValue("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "EnableLUA") == 0)
             {
                 score -= 15;
-                tips.Add("контроль учётных записей (UAC) выключен");
+                tips.Add(L.T("контроль учётных записей (UAC) выключен", "User Account Control (UAC) is off"));
             }
-            if (threats < 0) { score -= 10; tips.Add("запустите полную проверку"); }
+            if (threats < 0) { score -= 10; tips.Add(L.T("запустите полную проверку", "run a full scan")); }
             else if (threats > 0)
             {
                 score -= Math.Min(40, threats * 15);
-                tips.Add("найдено подозрительных объектов: " + threats);
+                tips.Add(L.T("найдено подозрительных объектов: ", "suspicious items found: ") + threats);
             }
 
             int result = Math.Max(0, score);
-            string text = tips.Count == 0 ? "Проблем не найдено." : "Советы: " + string.Join("; ", tips.ToArray()) + ".";
+            string text = tips.Count == 0 ? L.T("Проблем не найдено.", "No problems found.") : L.T("Советы: ", "Tips: ") + string.Join("; ", tips.ToArray()) + ".";
             Ui(delegate
             {
                 ring.Score = result;
@@ -953,8 +1030,8 @@ namespace PowerCleanerApp
                 try { work(); }
                 catch (Exception ex)
                 {
-                    Engine.Log("Ошибка: " + ex.Message);
-                    Status("Ошибка: " + ex.Message);
+                    Engine.Log(L.T("Ошибка: ", "Error: ") + ex.Message);
+                    Status(L.T("Ошибка: ", "Error: ") + ex.Message);
                 }
                 Ui(delegate { SetBusy(false); });
             });
@@ -967,7 +1044,7 @@ namespace PowerCleanerApp
         {
             if (!shown.Add(r.Path)) return;
             string reasons = string.Join("; ", r.Reasons.ToArray());
-            Engine.Log("Угроза: " + r.Path + " | " + r.Score + " | " + reasons);
+            Engine.Log(L.T("Угроза: ", "Threat: ") + r.Path + " | " + r.Score + " | " + reasons);
             Ui(delegate
             {
                 ListViewItem item = new ListViewItem(new string[] { r.Path, r.Score.ToString(), reasons });
@@ -1022,7 +1099,7 @@ namespace PowerCleanerApp
                             scanned++;
                         }
                         catch (Exception) { skipped++; }
-                        if (scanned % 50 == 0) Status("Проверено: " + scanned + ", найдено: " + shown.Count + "  " + dir);
+                        if (scanned % 50 == 0) Status(L.T("Проверено: ", "Checked: ") + scanned + L.T(", найдено: ", ", found: ") + shown.Count + "  " + dir);
                     }
                 }
                 catch (Exception) { skipped++; }
@@ -1031,8 +1108,8 @@ namespace PowerCleanerApp
 
         string Summary()
         {
-            string text = (stop ? "Остановлено. " : "Готово. ") + "Проверено файлов: " + scanned +
-                ", найдено: " + shown.Count + ", пропущено: " + skipped;
+            string text = (stop ? L.T("Остановлено. ", "Stopped. ") : L.T("Готово. ", "Done. ")) + L.T("Проверено файлов: ", "Files checked: ") + scanned +
+                L.T(", найдено: ", ", found: ") + shown.Count + L.T(", пропущено: ", ", skipped: ") + skipped;
             Engine.Log(text);
             return text;
         }
@@ -1043,10 +1120,10 @@ namespace PowerCleanerApp
             Run(delegate
             {
                 Engine.LoadLists();
-                Engine.Log("Полная проверка");
-                Status("Этап 1 из 3: автозапуск");
+                Engine.Log(L.T("Полная проверка", "Full scan"));
+                Status(L.T("Этап 1 из 3: автозапуск", "Step 1 of 3: autorun"));
                 ScanAutorun();
-                Status("Этап 2 из 3: запущенные процессы");
+                Status(L.T("Этап 2 из 3: запущенные процессы", "Step 2 of 3: running processes"));
                 foreach (Process p in Process.GetProcesses())
                 {
                     if (!Settings.Processes) break;
@@ -1079,7 +1156,7 @@ namespace PowerCleanerApp
             Run(delegate
             {
                 Engine.LoadLists();
-                Engine.Log("Сканирование: " + root);
+                Engine.Log(L.T("Сканирование: ", "Scanning: ") + root);
                 ScanTree(root);
                 Status(Summary());
             });
@@ -1109,7 +1186,7 @@ namespace PowerCleanerApp
             {
                 Engine.LoadLists();
                 int seen = ScanAutorun();
-                Status("Автозапуск проверен. Записей: " + seen + ". Подозрительные показаны в списке.");
+                Status(L.T("Автозапуск проверен. Записей: ", "Autorun checked. Entries: ") + seen + L.T(". Подозрительные показаны в списке.", ". Suspicious ones are listed."));
             });
         }
 
@@ -1124,9 +1201,9 @@ namespace PowerCleanerApp
                 {
                     seen++;
                     string command = Convert.ToString(k.GetValue(name));
-                    Engine.Log("Автозапуск: " + name + " = " + command);
+                    Engine.Log(L.T("Автозапуск: ", "Autorun: ") + name + " = " + command);
                     Result c = new Result();
-                    c.Path = "Реестр: " + name + " = " + command;
+                    c.Path = L.T("Реестр: ", "Registry: ") + name + " = " + command;
                     Engine.AnalyzeText(c, command);
                     if (c.Score >= Settings.Threshold) Show(c);
                     CheckTarget(ExtractPath(command));
@@ -1177,7 +1254,7 @@ namespace PowerCleanerApp
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
             try { Check(Path.GetFullPath(path)); }
-            catch (Exception ex) { Engine.Log("Не проверен " + path + ": " + ex.Message); }
+            catch (Exception ex) { Engine.Log(L.T("Не проверен ", "Not checked: ") + path + ": " + ex.Message); }
         }
 
         void OnMonitor(object sender, EventArgs e)
@@ -1205,8 +1282,8 @@ namespace PowerCleanerApp
                         lock (pending) { pending[a.FullPath] = DateTime.Now.AddSeconds(2); }
                     };
                     w.EnableRaisingEvents = true;
-                    Engine.Log("Мониторинг: " + root);
-                    Status("Мониторинг включён: " + root + "  (остановить кнопкой Стоп)");
+                    Engine.Log(L.T("Мониторинг: ", "Monitoring: ") + root);
+                    Status(L.T("Мониторинг включён: ", "Monitoring is on: ") + root + L.T("  (остановить кнопкой Стоп)", "  (press Stop to end)"));
                     while (!stop)
                     {
                         List<string> due = new List<string>();
@@ -1229,12 +1306,12 @@ namespace PowerCleanerApp
                             {
                                 lock (pending) { pending[file] = DateTime.Now.AddSeconds(5); }
                             }
-                            catch (Exception ex) { Engine.Log("Не проверен " + file + ": " + ex.Message); }
+                            catch (Exception ex) { Engine.Log(L.T("Не проверен ", "Not checked: ") + file + ": " + ex.Message); }
                         }
                         Thread.Sleep(300);
                     }
                 }
-                Status("Мониторинг остановлен");
+                Status(L.T("Мониторинг остановлен", "Monitoring stopped"));
             });
         }
 
@@ -1247,10 +1324,10 @@ namespace PowerCleanerApp
         {
             if (list.CheckedItems.Count == 0)
             {
-                status.Text = "Отметьте галочками файлы в списке";
+                status.Text = L.T("Отметьте галочками файлы в списке", "Tick the files in the list first");
                 return;
             }
-            if (!Ask("Переместить отмеченные файлы в карантин? Проверьте, что среди них нет нужных системных файлов.")) return;
+            if (!Ask(L.T("Переместить отмеченные файлы в карантин? Проверьте, что среди них нет нужных системных файлов.", "Move ticked files to quarantine? Make sure none of them are needed system files."))) return;
             List<ListViewItem> items = new List<ListViewItem>();
             foreach (ListViewItem item in list.CheckedItems) items.Add(item);
             int moved = 0, failed = 0;
@@ -1266,24 +1343,24 @@ namespace PowerCleanerApp
                 }
                 catch (Exception ex)
                 {
-                    Engine.Log("Ошибка карантина " + r.Path + ": " + ex.Message);
+                    Engine.Log(L.T("Ошибка карантина ", "Quarantine error ") + r.Path + ": " + ex.Message);
                     failed++;
                 }
             }
             if (lastThreats >= 0) lastThreats = list.Items.Count;
             RefreshHealth();
-            status.Text = "В карантине: " + moved + ", не удалось: " + failed;
+            status.Text = L.T("В карантине: ", "Quarantined: ") + moved + L.T(", не удалось: ", ", failed: ") + failed;
         }
 
         void OnRestore(object sender, EventArgs e)
         {
             if (!Directory.Exists(Engine.QuarantineDir) || Directory.GetFiles(Engine.QuarantineDir, "*.meta").Length == 0)
             {
-                status.Text = "Карантин пуст";
+                status.Text = L.T("Карантин пуст", "Quarantine is empty");
                 return;
             }
             Form box = new Form();
-            box.Text = "Карантин";
+            box.Text = L.T("Карантин", "Quarantine");
             box.ClientSize = new Size(600, 320);
             box.StartPosition = FormStartPosition.CenterParent;
             box.BackColor = back;
@@ -1297,10 +1374,10 @@ namespace PowerCleanerApp
             foreach (string meta in metas)
             {
                 string[] lines = File.ReadAllLines(meta);
-                files.Items.Add(lines.Length > 0 ? lines[0] : "(повреждённая запись)");
+                files.Items.Add(lines.Length > 0 ? lines[0] : L.T("(повреждённая запись)", "(damaged entry)"));
             }
             Button restore = new PillButton();
-            restore.Text = "Восстановить";
+            restore.Text = L.T("Восстановить", "Restore");
             restore.FlatStyle = FlatStyle.Flat;
             restore.BackColor = accent;
             restore.SetBounds(218, 272, 164, 36);
@@ -1311,9 +1388,9 @@ namespace PowerCleanerApp
                 try
                 {
                     Engine.Restore(metas[files.SelectedIndex]);
-                    status.Text = "Файл восстановлен";
+                    status.Text = L.T("Файл восстановлен", "File restored");
                 }
-                catch (Exception ex) { status.Text = "Ошибка: " + ex.Message; }
+                catch (Exception ex) { status.Text = L.T("Ошибка: ", "Error: ") + ex.Message; }
             }
             box.Dispose();
         }
@@ -1322,7 +1399,7 @@ namespace PowerCleanerApp
         {
             string userTemp = Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\');
             string winTemp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp");
-            if (!Ask("Удалить содержимое папок?" + Environment.NewLine + userTemp + Environment.NewLine + winTemp)) return;
+            if (!Ask(L.T("Удалить содержимое папок?", "Delete the contents of these folders?") + Environment.NewLine + userTemp + Environment.NewLine + winTemp)) return;
             Run(delegate
             {
                 int files = 0, skipped = 0;
@@ -1331,7 +1408,7 @@ namespace PowerCleanerApp
                 {
                     if (Directory.Exists(root) && root.Length > 3) CleanDir(root, ref files, ref bytes, ref skipped);
                 }
-                string summary = "Удалено файлов: " + files + " (" + (bytes / 1048576) + " МБ), пропущено: " + skipped;
+                string summary = L.T("Удалено файлов: ", "Files deleted: ") + files + " (" + (bytes / 1048576) + L.T(" МБ), пропущено: ", " MB), skipped: ") + skipped;
                 Engine.Log(summary);
                 Status(summary);
                 Ui(delegate { RefreshHealth(); });
