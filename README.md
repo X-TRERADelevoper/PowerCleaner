@@ -2,7 +2,7 @@
 
 A small offline antivirus and cleanup tool for Windows. I wanted something simple that runs without internet, doesn't collect anything and doesn't need extra libraries, so this is my take on it.
 
-It's still a beta (0.3.0-beta-20261229), so expect some rough edges.
+It's still a beta (0.4.0-beta-20261230), so expect some rough edges.
 
 ## What it does
 
@@ -14,7 +14,7 @@ It's still a beta (0.3.0-beta-20261229), so expect some rough edges.
 - Shows a quick "system health" score
 - Dark and light theme
 
-The interface is in Russian for now (the installer also speaks English).
+The interface is available in Russian and English.
 
 ## Running it
 
@@ -33,9 +33,3 @@ Found a bug? Open an issue.
 MIT
 
 Made by X-TRERA
-
-## Credits
-
-Built by X-TRERA with help from Claude, an AI model by Anthropic, which wrote much of the code and docs.
-
-Co-authored-by: Claude <noreply@anthropic.com>
