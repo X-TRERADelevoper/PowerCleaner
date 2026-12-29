@@ -2,7 +2,7 @@
 
 A small offline antivirus and cleanup tool for Windows. I wanted something simple that runs without internet, doesn't collect anything and doesn't need extra libraries, so this is my take on it.
 
-It's still a beta (0.2.0-beta-20261227), so expect some rough edges.
+It's still a beta (0.3.0-beta-20261229), so expect some rough edges.
 
 ## What it does
 
