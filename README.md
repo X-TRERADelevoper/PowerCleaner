@@ -1,3 +1,4 @@
+<img width="2560" height="1280" alt="Main" src="https://github.com/user-attachments/assets/b59983b9-4ca9-4abe-a6fd-0849a2bad6b1" />
 # PowerCleaner
 
 A small offline antivirus and cleanup tool for Windows. I wanted something simple that runs without internet, doesn't collect anything and doesn't need extra libraries, so this is my take on it.
