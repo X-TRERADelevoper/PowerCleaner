@@ -19,9 +19,9 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("PowerCleaner")]
 [assembly: System.Reflection.AssemblyProduct("PowerCleaner")]
 [assembly: System.Reflection.AssemblyCompany("X-TRERA")]
-[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.2.0-beta-20261227")]
+[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.4.0-beta-20261230")]
 
 namespace PowerCleanerApp
 {
@@ -62,18 +62,74 @@ namespace PowerCleanerApp
         }
     }
 
+    // Переводы. Чего нет в таблице, показывается по-английски.
+    static class Tr
+    {
+        static readonly string[] keys = new string[] { "Full scan", "Scan folder", "Autorun", "Monitoring", "Quarantine", "Clean Temp", "Refresh health", "Settings", "System health", "Stop", "Ready", "Save", "PowerCleaner Setup", "Language:", "Install folder:", "Browse...", "Run PowerCleaner", "Install", "Finish", "Installation complete" };
+        static readonly string[] rows = new string[] {
+            "kk|Қазақша|Толық тексеру|Қалтаны тексеру|Автоіске қосу|Бақылау|Карантин|Temp тазалау|Күйді жаңарту|Баптаулар|Жүйе күйі|Тоқтату|Дайын|Сақтау|PowerCleaner орнатушысы|Тіл:|Орнату қалтасы:|Шолу...|PowerCleaner іске қосу|Орнату|Дайын|Орнату аяқталды",
+            "uk|Українська|Повна перевірка|Перевірити папку|Автозапуск|Моніторинг|Карантин|Очистити Temp|Оновити стан|Налаштування|Стан системи|Стоп|Готово|Зберегти|Встановлення PowerCleaner|Мова:|Папка встановлення:|Огляд...|Запустити PowerCleaner|Встановити|Готово|Встановлення завершено",
+            "be|Беларуская|Поўная праверка|Праверыць папку|Аўтазапуск|Маніторынг|Каранцін|Ачысціць Temp|Абнавіць стан|Налады|Стан сістэмы|Стоп|Гатова|Захаваць|Усталяванне PowerCleaner|Мова:|Папка ўсталявання:|Агляд...|Запусціць PowerCleaner|Усталяваць|Гатова|Усталяванне завершана",
+            "uz|Oʻzbekcha|Toʻliq tekshiruv|Papkani tekshirish|Avtoyuklash|Kuzatuv|Karantin|Temp tozalash|Holatni yangilash|Sozlamalar|Tizim holati|Toʻxtatish|Tayyor|Saqlash|PowerCleaner oʻrnatuvchisi|Til:|Oʻrnatish papkasi:|Tanlash...|PowerCleanerni ishga tushirish|Oʻrnatish|Tayyor|Oʻrnatish tugadi",
+            "ky|Кыргызча|Толук текшерүү|Папканы текшерүү|Авто иштетүү|Көзөмөл|Карантин|Temp тазалоо|Абалды жаңыртуу|Жөндөөлөр|Системанын абалы|Токтотуу|Даяр|Сактоо|PowerCleaner орнотуучу|Тил:|Орнотуу папкасы:|Тандоо...|PowerCleaner иштетүү|Орнотуу|Даяр|Орнотуу аяктады",
+            "az|Azərbaycanca|Tam yoxlama|Qovluğu yoxla|Avtobaşlatma|İzləmə|Karantin|Temp təmizlə|Vəziyyəti yenilə|Ayarlar|Sistemin vəziyyəti|Dayandır|Hazır|Saxla|PowerCleaner quraşdırıcısı|Dil:|Quraşdırma qovluğu:|Seç...|PowerCleaner-i başlat|Quraşdır|Hazır|Quraşdırma tamamlandı",
+            "de|Deutsch|Vollständiger Scan|Ordner scannen|Autostart|Überwachung|Quarantäne|Temp leeren|Status prüfen|Einstellungen|Systemzustand|Stopp|Bereit|Speichern|PowerCleaner Setup|Sprache:|Installationsordner:|Durchsuchen...|PowerCleaner starten|Installieren|Fertig|Installation abgeschlossen",
+            "fr|Français|Analyse complète|Analyser un dossier|Démarrage auto|Surveillance|Quarantaine|Vider Temp|Actualiser l’état|Paramètres|État du système|Arrêter|Prêt|Enregistrer|Installation de PowerCleaner|Langue :|Dossier d’installation :|Parcourir...|Lancer PowerCleaner|Installer|Terminer|Installation terminée",
+            "es|Español|Análisis completo|Analizar carpeta|Inicio automático|Vigilancia|Cuarentena|Limpiar Temp|Actualizar estado|Ajustes|Estado del sistema|Detener|Listo|Guardar|Instalador de PowerCleaner|Idioma:|Carpeta de instalación:|Examinar...|Iniciar PowerCleaner|Instalar|Finalizar|Instalación completada",
+            "it|Italiano|Scansione completa|Scansiona cartella|Avvio automatico|Monitoraggio|Quarantena|Pulisci Temp|Aggiorna stato|Impostazioni|Stato del sistema|Ferma|Pronto|Salva|Installazione di PowerCleaner|Lingua:|Cartella di installazione:|Sfoglia...|Avvia PowerCleaner|Installa|Fine|Installazione completata",
+            "pt|Português|Verificação completa|Verificar pasta|Inicialização|Monitoramento|Quarentena|Limpar Temp|Atualizar estado|Configurações|Saúde do sistema|Parar|Pronto|Salvar|Instalador do PowerCleaner|Idioma:|Pasta de instalação:|Procurar...|Executar PowerCleaner|Instalar|Concluir|Instalação concluída",
+            "pl|Polski|Pełne skanowanie|Skanuj folder|Autostart|Monitorowanie|Kwarantanna|Wyczyść Temp|Odśwież stan|Ustawienia|Stan systemu|Zatrzymaj|Gotowy|Zapisz|Instalator PowerCleaner|Język:|Folder instalacji:|Przeglądaj...|Uruchom PowerCleaner|Zainstaluj|Zakończ|Instalacja zakończona",
+            "nl|Nederlands|Volledige scan|Map scannen|Opstartitems|Bewaking|Quarantaine|Temp opschonen|Status vernieuwen|Instellingen|Systeemstatus|Stoppen|Gereed|Opslaan|PowerCleaner-installatie|Taal:|Installatiemap:|Bladeren...|PowerCleaner starten|Installeren|Voltooien|Installatie voltooid",
+            "cs|Čeština|Úplná kontrola|Zkontrolovat složku|Po spuštění|Sledování|Karanténa|Vyčistit Temp|Obnovit stav|Nastavení|Stav systému|Zastavit|Připraveno|Uložit|Instalace PowerCleaner|Jazyk:|Instalační složka:|Procházet...|Spustit PowerCleaner|Instalovat|Dokončit|Instalace dokončena",
+            "sv|Svenska|Fullständig genomsökning|Sök i mapp|Autostart|Övervakning|Karantän|Rensa Temp|Uppdatera status|Inställningar|Systemhälsa|Stoppa|Redo|Spara|PowerCleaner-installation|Språk:|Installationsmapp:|Bläddra...|Starta PowerCleaner|Installera|Slutför|Installationen är klar",
+            "ro|Română|Scanare completă|Scanează dosar|Pornire automată|Monitorizare|Carantină|Curăță Temp|Actualizează starea|Setări|Starea sistemului|Oprește|Gata|Salvează|Instalare PowerCleaner|Limbă:|Dosar de instalare:|Răsfoire...|Pornește PowerCleaner|Instalează|Finalizare|Instalare finalizată",
+            "tr|Türkçe|Tam tarama|Klasör tara|Başlangıç|İzleme|Karantina|Temp temizle|Durumu yenile|Ayarlar|Sistem durumu|Durdur|Hazır|Kaydet|PowerCleaner Kurulumu|Dil:|Kurulum klasörü:|Gözat...|PowerCleaner’ı çalıştır|Kur|Bitir|Kurulum tamamlandı",
+            "zh|中文|全盘扫描|扫描文件夹|启动项|实时监控|隔离区|清理临时文件|刷新状态|设置|系统状况|停止|就绪|保存|PowerCleaner 安装程序|语言：|安装文件夹：|浏览...|运行 PowerCleaner|安装|完成|安装完成",
+            "ja|日本語|フルスキャン|フォルダーをスキャン|自動起動|監視|隔離|Temp を削除|状態を更新|設定|システムの状態|停止|準備完了|保存|PowerCleaner セットアップ|言語:|インストール先:|参照...|PowerCleaner を起動|インストール|完了|インストールが完了しました",
+            "ko|한국어|전체 검사|폴더 검사|시작 프로그램|실시간 감시|격리|Temp 정리|상태 새로고침|설정|시스템 상태|중지|준비됨|저장|PowerCleaner 설치|언어:|설치 폴더:|찾아보기...|PowerCleaner 실행|설치|마침|설치 완료"
+        };
+
+        public static string[] Names()
+        {
+            string[] names = new string[rows.Length + 2];
+            names[0] = "Русский";
+            names[1] = "English";
+            for (int i = 0; i < rows.Length; i++) names[i + 2] = rows[i].Split('|')[1];
+            return names;
+        }
+
+        public static int Detect()
+        {
+            string code = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            if (code == "ru") return 0;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (rows[i].StartsWith(code + "|")) return i + 2;
+            }
+            return 1;
+        }
+
+        public static string Get(int lang, string ru, string en)
+        {
+            if (lang == 0) return ru;
+            int k = Array.IndexOf(keys, en);
+            if (lang < 2 || lang >= rows.Length + 2 || k < 0) return en;
+            return rows[lang - 2].Split('|')[k + 2];
+        }
+    }
+
     static class L
     {
         public static string T(string ru, string en)
         {
-            return Settings.English ? en : ru;
+            return Tr.Get(Settings.Lang, ru, en);
         }
     }
 
     static class Settings
     {
         public static bool Light = false;
-        public static bool English = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "ru";
+        public static int Lang = Tr.Detect();
         public static int Threshold = 50;
         public static int MaxPeMb = 20;
         public static bool Entropy = true;
@@ -98,7 +154,7 @@ namespace PowerCleanerApp
                     int v;
                     if (kv.Length != 2 || !int.TryParse(kv[1], out v)) continue;
                     if (kv[0] == "Light") Light = v == 1;
-                    if (kv[0] == "English") English = v == 1;
+                    if (kv[0] == "Lang") Lang = Math.Max(0, Math.Min(21, v));
                     if (kv[0] == "Threshold") Threshold = Math.Max(30, Math.Min(100, v));
                     if (kv[0] == "MaxPeMb") MaxPeMb = Math.Max(1, Math.Min(100, v));
                     if (kv[0] == "Entropy") Entropy = v == 1;
@@ -114,7 +170,7 @@ namespace PowerCleanerApp
         public static void Save()
         {
             File.WriteAllLines(FileName, new string[] {
-                "Light=" + (Light ? 1 : 0), "English=" + (English ? 1 : 0), "Threshold=" + Threshold, "MaxPeMb=" + MaxPeMb,
+                "Light=" + (Light ? 1 : 0), "Lang=" + Lang, "Threshold=" + Threshold, "MaxPeMb=" + MaxPeMb,
                 "Entropy=" + (Entropy ? 1 : 0), "Signature=" + (Signature ? 1 : 0), "Sound=" + (Sound ? 1 : 0),
                 "Processes=" + (Processes ? 1 : 0), "SkipWindows=" + (SkipWindows ? 1 : 0) });
         }
@@ -416,43 +472,123 @@ namespace PowerCleanerApp
     // Кнопка-пилюля: при нажатии форма становится более квадратной, как в Material 3 Expressive.
     class PillButton : Button
     {
+        readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         bool hover, down;
+        float glow, press;
 
         public PillButton()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            timer.Interval = 15;
+            timer.Tick += delegate(object s, EventArgs e)
+            {
+                float glowTarget = hover ? 1F : 0F;
+                float pressTarget = down ? 1F : 0F;
+                glow += (glowTarget - glow) * 0.18F;
+                press += (pressTarget - press) * 0.3F;
+                if (Math.Abs(glowTarget - glow) < 0.01F && Math.Abs(pressTarget - press) < 0.01F)
+                {
+                    glow = glowTarget;
+                    press = pressTarget;
+                    timer.Stop();
+                }
+                Invalidate();
+            };
         }
 
-        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { hover = false; down = false; Invalidate(); base.OnMouseLeave(e); }
-        protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
-        protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
+        protected override void OnMouseEnter(EventArgs e) { hover = true; timer.Start(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; down = false; timer.Start(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { down = true; timer.Start(); base.OnMouseDown(e); }
+        protected override void OnMouseUp(MouseEventArgs e) { down = false; timer.Start(); base.OnMouseUp(e); }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            hover = false;
+            down = false;
+            timer.Start();
+            base.OnEnabledChanged(e);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) timer.Dispose();
+            base.Dispose(disposing);
+        }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.Clear(Parent.BackColor);
             Color fill = BackColor;
             Color text = ForeColor;
-            if (hover) fill = fill.GetBrightness() > 0.5F ? ControlPaint.Dark(fill, 0.02F) : ControlPaint.Light(fill, 0.25F);
+            Color light = fill.GetBrightness() > 0.5F ? Color.Black : Color.White;
+            fill = Shapes.Mix(fill, light, glow * (light == Color.Black ? 0.07F : 0.14F));
             if (!Enabled)
             {
-                fill = Color.FromArgb(70, 128, 128, 128);
-                text = Color.Gray;
+                fill = Settings.Light ? Color.FromArgb(203, 211, 205) : Color.FromArgb(48, 57, 51);
+                text = Settings.Light ? Color.FromArgb(62, 70, 65) : Color.FromArgb(178, 188, 180);
             }
-            int lift = down || !Enabled ? 1 : 5;
+            int lift = Enabled ? (int)Math.Round(4 + glow - 3 * press) : 1;
+            lift = Math.Max(1, Math.Min(5, lift));
             Rectangle r = new Rectangle(1, 5 - lift, Width - 3, Height - 10);
-            Shapes.Raised(e.Graphics, r, down ? 10 : r.Height / 2, fill, lift);
+            int radius = (int)(r.Height / 2F - (r.Height / 2F - 9) * press);
+            Shapes.Raised(e.Graphics, r, radius, fill, lift);
             TextFormatFlags align = TextAlign == ContentAlignment.MiddleLeft ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter;
-            Rectangle area = new Rectangle(18, r.Y, Width - 36, r.Height);
-            if (align == TextFormatFlags.HorizontalCenter) area = r;
+            Rectangle area = r;
+            if (align == TextFormatFlags.Left)
+                area = new Rectangle(18 + (int)Math.Round(5 * glow), r.Y, Width - 36, r.Height);
             TextRenderer.DrawText(e.Graphics, Text, Font, area, text, align | TextFormatFlags.VerticalCenter);
             if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(r, -10, -6));
         }
     }
 
+    class PathLabel : Label
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Match m = Regex.Match(Text, @"[A-Za-z]:\\.*$");
+            TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+            string head = m.Success ? Text.Substring(0, m.Index) : Text;
+            TextRenderer.DrawText(e.Graphics, head, Font, ClientRectangle, ForeColor, flags | TextFormatFlags.EndEllipsis);
+            if (!m.Success) return;
+            int used = TextRenderer.MeasureText(e.Graphics, head, Font, ClientSize, flags).Width;
+            Rectangle rest = new Rectangle(used, 0, Math.Max(0, Width - used), Height);
+            TextRenderer.DrawText(e.Graphics, m.Value, Font, rest, ForeColor, flags | TextFormatFlags.PathEllipsis);
+        }
+    }
+
     class CardLabel : Label
     {
-        public CardLabel() { DoubleBuffered = true; }
+        readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+        float rise;
+
+        public CardLabel()
+        {
+            DoubleBuffered = true;
+            timer.Interval = 15;
+            timer.Tick += delegate(object s, EventArgs e)
+            {
+                rise *= 0.82F;
+                if (rise < 0.5F)
+                {
+                    rise = 0;
+                    timer.Stop();
+                }
+                Invalidate();
+            };
+        }
+
+        protected override void OnTextChanged(EventArgs e)
+        {
+            rise = 14;
+            timer.Start();
+            base.OnTextChanged(e);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) timer.Dispose();
+            base.Dispose(disposing);
+        }
 
         protected override void OnPaintBackground(PaintEventArgs e)
         {
@@ -462,7 +598,7 @@ namespace PowerCleanerApp
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(18, 12, Width - 30, Height - 18), ForeColor,
+            TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(18, 12 + (int)rise, Width - 30, Height - 18), ForeColor,
                 TextFormatFlags.WordBreak | TextFormatFlags.Left);
         }
     }
@@ -514,14 +650,38 @@ namespace PowerCleanerApp
 
     class Ring : Control
     {
+        readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         int score = -1;
+        float shownScore;
+        double angle;
         public Color Track = Color.FromArgb(45, 45, 45);
-        public Ring() { DoubleBuffered = true; }
+
+        public Ring()
+        {
+            DoubleBuffered = true;
+            timer.Interval = 30;
+            timer.Tick += delegate(object s, EventArgs e)
+            {
+                // пока идёт подсчёт, фигура крутится быстрее
+                angle += score < 0 ? 0.04 : 0.004;
+                if (score >= 0) shownScore += (score - shownScore) * 0.09F;
+                Invalidate();
+            };
+            timer.Start();
+        }
+
         public int Score
         {
             get { return score; }
             set { score = value; Invalidate(); }
         }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) timer.Dispose();
+            base.Dispose(disposing);
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -531,7 +691,7 @@ namespace PowerCleanerApp
             for (int i = 0; i < points.Length; i++)
             {
                 double a = i * 2 * Math.PI / points.Length;
-                double r = radius * (0.93 + 0.07 * Math.Cos(12 * a));
+                double r = radius * (0.93 + 0.07 * Math.Cos(12 * (a - angle)));
                 points[i] = new PointF((float)(Width / 2F + r * Math.Cos(a)), (float)(Height / 2F + r * Math.Sin(a)));
             }
             Matrix move = new Matrix();
@@ -552,8 +712,63 @@ namespace PowerCleanerApp
             }
             using (Font f = new Font("Segoe UI", 26F, FontStyle.Bold))
             {
-                TextRenderer.DrawText(e.Graphics, score < 0 ? "..." : score.ToString(), f, ClientRectangle,
+                TextRenderer.DrawText(e.Graphics, score < 0 ? "..." : ((int)Math.Round(shownScore)).ToString(), f, ClientRectangle,
                     score < 0 ? ForeColor : Color.Black, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            }
+        }
+    }
+
+    // Заставка: фигура раскручивается и вырастает, потом экран уезжает вверх.
+    class Splash : Control
+    {
+        readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+        int frame;
+        public MethodInvoker Finished;
+
+        public Splash()
+        {
+            DoubleBuffered = true;
+            timer.Interval = 16;
+            timer.Tick += delegate(object s, EventArgs e)
+            {
+                frame++;
+                if (frame > 70) Top -= Math.Max(8, (frame - 70) * 6);
+                if (Bottom <= 0)
+                {
+                    timer.Stop();
+                    if (Finished != null) Finished();
+                    Dispose();
+                    return;
+                }
+                Invalidate();
+            };
+            timer.Start();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) timer.Dispose();
+            base.Dispose(disposing);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            float t = Math.Min(1F, frame / 45F);
+            float grow = 1F - (1F - t) * (1F - t) * (1F - t);
+            PointF[] points = new PointF[180];
+            for (int i = 0; i < points.Length; i++)
+            {
+                double a = i * 2 * Math.PI / points.Length;
+                double r = 80 * grow * (0.9 + 0.1 * Math.Cos(9 * (a - frame * 0.05))) + 1;
+                points[i] = new PointF((float)(Width / 2 + r * Math.Cos(a)), (float)(Height / 2 - 40 + r * Math.Sin(a)));
+            }
+            using (Brush b = new SolidBrush(Color.FromArgb(46, 204, 113))) e.Graphics.FillPolygon(b, points);
+            using (Font f = new Font("Segoe UI", 26F, FontStyle.Bold))
+            {
+                Rectangle area = new Rectangle(0, Height / 2 + 60 + (int)(30 * (1 - grow)), Width, 60);
+                TextRenderer.DrawText(e.Graphics, "PowerCleaner", f, area,
+                    Shapes.Mix(BackColor, ForeColor, grow), TextFormatFlags.HorizontalCenter);
             }
         }
     }
@@ -576,6 +791,7 @@ namespace PowerCleanerApp
         WavyBar progress;
         Panel content;
         volatile bool stop;
+        string busyAdvice;
         public static bool Reopen;
         int lastThreats = -1;
         int scanned, skipped;
@@ -586,7 +802,7 @@ namespace PowerCleanerApp
         public MainForm()
         {
             Settings.Load();
-            Text = "PowerCleaner 0.2.0-beta-20261227";
+            Text = "PowerCleaner 0.4.0-beta-20261230";
             ClientSize = new Size(1040, 660);
             MinimumSize = new Size(1056, 600);
             BackColor = back;
@@ -603,7 +819,7 @@ namespace PowerCleanerApp
             Label logo = MakeLabel(side, "PowerCleaner", 18, 20, 200, 40, 17F, accent);
             logo.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
 
-            MakeLabel(side, "0.2.0-beta-20261227", 20, 58, 195, 18, 8F, Color.Gray);
+            MakeLabel(side, "0.4.0-beta-20261230", 20, 58, 195, 18, 8F, Color.Gray);
             Nav(side, L.T("Полная проверка", "Full scan"), 80, OnFull, true);
             Nav(side, L.T("Проверить папку", "Scan folder"), 132, OnScan, false);
             Nav(side, L.T("Автозапуск", "Autorun"), 184, OnAutorun, false);
@@ -643,8 +859,15 @@ namespace PowerCleanerApp
             list.DrawColumnHeader += delegate(object s, DrawListViewColumnHeaderEventArgs e)
             {
                 using (Brush b = new SolidBrush(header)) e.Graphics.FillRectangle(b, e.Bounds);
-                TextRenderer.DrawText(e.Graphics, e.Header.Text, Font, e.Bounds, accentText,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                int pad = e.ColumnIndex == 0 ? 26 : 6;
+                Rectangle area = new Rectangle(e.Bounds.X + pad, e.Bounds.Y, e.Bounds.Width - pad, e.Bounds.Height);
+                TextFormatFlags align = TextFormatFlags.Left;
+                if (e.ColumnIndex == 1)
+                {
+                    area = e.Bounds;
+                    align = TextFormatFlags.HorizontalCenter;
+                }
+                TextRenderer.DrawText(e.Graphics, e.Header.Text, Font, area, accentText, align | TextFormatFlags.VerticalCenter);
             };
             list.DrawItem += delegate(object s, DrawListViewItemEventArgs e) { e.DrawDefault = true; };
             list.DrawSubItem += delegate(object s, DrawListViewSubItemEventArgs e) { e.DrawDefault = true; };
@@ -659,6 +882,9 @@ namespace PowerCleanerApp
                     list.Region = new Region(path);
             };
             content.Controls.Add(list);
+            list.Columns[1].TextAlign = HorizontalAlignment.Center;
+            list.ClientSizeChanged += delegate(object s, EventArgs e) { FitColumns(); };
+            FitColumns();
             content.Paint += delegate(object s, PaintEventArgs e)
             {
                 Shapes.Raised(e.Graphics, Rectangle.Inflate(list.Bounds, 3, 3), 25, panel, 6);
@@ -673,8 +899,12 @@ namespace PowerCleanerApp
             progress.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             content.Controls.Add(progress);
 
-            status = MakeLabel(content, L.T("Готов к работе", "Ready"), 20, 574, 780, 22, 9F, accent);
-            status.AutoEllipsis = true;
+            status = new PathLabel();
+            status.Text = L.T("Готов к работе", "Ready");
+            status.Font = new Font("Segoe UI", 9F);
+            status.ForeColor = accent;
+            status.SetBounds(20, 574, 780, 22);
+            content.Controls.Add(status);
             status.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
             Button quarantine = MakeButton(content, L.T("В карантин", "Quarantine"), 20, 604, 160, OnQuarantine);
@@ -690,7 +920,27 @@ namespace PowerCleanerApp
 
             ApplyTheme();
 
-            Shown += delegate(object s, EventArgs e) { RefreshHealth(); };
+            Splash splash = new Splash();
+            splash.BackColor = back;
+            splash.ForeColor = fore;
+            splash.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            splash.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            splash.Finished = SlideMenu;
+            Controls.Add(splash);
+            splash.BringToFront();
+            Opacity = 0;
+            Shown += delegate(object s, EventArgs e)
+            {
+                System.Windows.Forms.Timer fade = new System.Windows.Forms.Timer();
+                fade.Interval = 15;
+                fade.Tick += delegate(object t, EventArgs a)
+                {
+                    Opacity = Math.Min(1.0, Opacity + 0.08);
+                    if (Opacity >= 1.0) fade.Dispose();
+                };
+                fade.Start();
+                RefreshHealth();
+            };
             FormClosing += delegate(object s, FormClosingEventArgs e) { stop = true; };
         }
 
@@ -845,8 +1095,8 @@ namespace PowerCleanerApp
                 MakeLabel(box, "Язык / Language:", 20, 53, 200, 24, 9.5F, fore);
                 ComboBox language = new ComboBox();
                 language.DropDownStyle = ComboBoxStyle.DropDownList;
-                language.Items.AddRange(new object[] { "Русский", "English" });
-                language.SelectedIndex = Settings.English ? 1 : 0;
+                language.Items.AddRange(Tr.Names());
+                language.SelectedIndex = Settings.Lang;
                 language.SetBounds(270, 50, 160, 26);
                 box.Controls.Add(language);
 
@@ -865,8 +1115,8 @@ namespace PowerCleanerApp
                 box.AcceptButton = save;
 
                 if (box.ShowDialog(this) != DialogResult.OK) return;
-                bool languageChanged = Settings.English != (language.SelectedIndex == 1);
-                Settings.English = language.SelectedIndex == 1;
+                bool languageChanged = Settings.Lang != language.SelectedIndex;
+                Settings.Lang = language.SelectedIndex;
                 Settings.Light = theme.SelectedIndex == 1;
                 Settings.Threshold = (int)threshold.Value;
                 Settings.MaxPeMb = (int)maxPe.Value;
@@ -888,6 +1138,41 @@ namespace PowerCleanerApp
                     BeginInvoke((MethodInvoker)delegate { Close(); });
                 }
             }
+        }
+
+        void FitColumns()
+        {
+            int width = list.ClientSize.Width;
+            if (width < 100 || list.Columns.Count < 3) return;
+            list.Columns[0].Width = width * 60 / 100;
+            list.Columns[1].Width = width * 10 / 100;
+            list.Columns[2].Width = width - list.Columns[0].Width - list.Columns[1].Width;
+        }
+
+        // Кнопки меню выезжают слева по очереди.
+        void SlideMenu()
+        {
+            List<Control> items = new List<Control>();
+            foreach (Control c in side.Controls)
+            {
+                if (c is PillButton) items.Add(c);
+            }
+            foreach (Control c in items) c.Left = -c.Width;
+            int frame = 0;
+            System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+            timer.Interval = 15;
+            timer.Tick += delegate(object s, EventArgs e)
+            {
+                frame++;
+                bool done = true;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (frame > i * 4) items[i].Left += (int)Math.Ceiling((14 - items[i].Left) * 0.2);
+                    if (items[i].Left != 14) done = false;
+                }
+                if (done) timer.Dispose();
+            };
+            timer.Start();
         }
 
         void RefreshHealth()
@@ -956,7 +1241,7 @@ namespace PowerCleanerApp
                 diskCard.Text = disk;
                 ramCard.Text = ram;
                 tempCard.Text = tempText;
-                advice.Text = text;
+                advice.Text = busyAdvice ?? text;
             });
         }
 
@@ -1017,6 +1302,7 @@ namespace PowerCleanerApp
         {
             foreach (Button b in menu) b.Enabled = !busy;
             progress.Visible = busy;
+            if (!busy) busyAdvice = null;
             stopButton.Enabled = busy;
         }
 
@@ -1099,7 +1385,7 @@ namespace PowerCleanerApp
                             scanned++;
                         }
                         catch (Exception) { skipped++; }
-                        if (scanned % 50 == 0) Status(L.T("Проверено: ", "Checked: ") + scanned + L.T(", найдено: ", ", found: ") + shown.Count + "  " + dir);
+                        if (scanned % 25 == 0) Status(L.T("Проверено: ", "Checked: ") + scanned + L.T(", найдено: ", ", found: ") + shown.Count + "  " + f);
                     }
                 }
                 catch (Exception) { skipped++; }
@@ -1117,6 +1403,8 @@ namespace PowerCleanerApp
         void OnFull(object sender, EventArgs e)
         {
             ClearList();
+            busyAdvice = L.T("Идёт полная проверка...", "Full scan in progress...");
+            advice.Text = busyAdvice;
             Run(delegate
             {
                 Engine.LoadLists();
@@ -1143,6 +1431,7 @@ namespace PowerCleanerApp
                 {
                     status.Text = summary;
                     if (completed || found > 0) lastThreats = found;
+                    busyAdvice = null;
                     RefreshHealth();
                 });
             });

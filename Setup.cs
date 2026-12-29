@@ -14,9 +14,9 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("PowerCleaner Setup")]
 [assembly: System.Reflection.AssemblyProduct("PowerCleaner")]
 [assembly: System.Reflection.AssemblyCompany("X-TRERA")]
-[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.2.0-beta-20261227")]
+[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.4.0-beta-20261230")]
 
 namespace PowerCleanerSetup
 {
@@ -47,6 +47,62 @@ namespace PowerCleanerSetup
         }
     }
 
+    // Переводы. Чего нет в таблице, показывается по-английски.
+    static class Tr
+    {
+        static readonly string[] keys = new string[] { "Full scan", "Scan folder", "Autorun", "Monitoring", "Quarantine", "Clean Temp", "Refresh health", "Settings", "System health", "Stop", "Ready", "Save", "PowerCleaner Setup", "Language:", "Install folder:", "Browse...", "Run PowerCleaner", "Install", "Finish", "Installation complete" };
+        static readonly string[] rows = new string[] {
+            "kk|Қазақша|Толық тексеру|Қалтаны тексеру|Автоіске қосу|Бақылау|Карантин|Temp тазалау|Күйді жаңарту|Баптаулар|Жүйе күйі|Тоқтату|Дайын|Сақтау|PowerCleaner орнатушысы|Тіл:|Орнату қалтасы:|Шолу...|PowerCleaner іске қосу|Орнату|Дайын|Орнату аяқталды",
+            "uk|Українська|Повна перевірка|Перевірити папку|Автозапуск|Моніторинг|Карантин|Очистити Temp|Оновити стан|Налаштування|Стан системи|Стоп|Готово|Зберегти|Встановлення PowerCleaner|Мова:|Папка встановлення:|Огляд...|Запустити PowerCleaner|Встановити|Готово|Встановлення завершено",
+            "be|Беларуская|Поўная праверка|Праверыць папку|Аўтазапуск|Маніторынг|Каранцін|Ачысціць Temp|Абнавіць стан|Налады|Стан сістэмы|Стоп|Гатова|Захаваць|Усталяванне PowerCleaner|Мова:|Папка ўсталявання:|Агляд...|Запусціць PowerCleaner|Усталяваць|Гатова|Усталяванне завершана",
+            "uz|Oʻzbekcha|Toʻliq tekshiruv|Papkani tekshirish|Avtoyuklash|Kuzatuv|Karantin|Temp tozalash|Holatni yangilash|Sozlamalar|Tizim holati|Toʻxtatish|Tayyor|Saqlash|PowerCleaner oʻrnatuvchisi|Til:|Oʻrnatish papkasi:|Tanlash...|PowerCleanerni ishga tushirish|Oʻrnatish|Tayyor|Oʻrnatish tugadi",
+            "ky|Кыргызча|Толук текшерүү|Папканы текшерүү|Авто иштетүү|Көзөмөл|Карантин|Temp тазалоо|Абалды жаңыртуу|Жөндөөлөр|Системанын абалы|Токтотуу|Даяр|Сактоо|PowerCleaner орнотуучу|Тил:|Орнотуу папкасы:|Тандоо...|PowerCleaner иштетүү|Орнотуу|Даяр|Орнотуу аяктады",
+            "az|Azərbaycanca|Tam yoxlama|Qovluğu yoxla|Avtobaşlatma|İzləmə|Karantin|Temp təmizlə|Vəziyyəti yenilə|Ayarlar|Sistemin vəziyyəti|Dayandır|Hazır|Saxla|PowerCleaner quraşdırıcısı|Dil:|Quraşdırma qovluğu:|Seç...|PowerCleaner-i başlat|Quraşdır|Hazır|Quraşdırma tamamlandı",
+            "de|Deutsch|Vollständiger Scan|Ordner scannen|Autostart|Überwachung|Quarantäne|Temp leeren|Status prüfen|Einstellungen|Systemzustand|Stopp|Bereit|Speichern|PowerCleaner Setup|Sprache:|Installationsordner:|Durchsuchen...|PowerCleaner starten|Installieren|Fertig|Installation abgeschlossen",
+            "fr|Français|Analyse complète|Analyser un dossier|Démarrage auto|Surveillance|Quarantaine|Vider Temp|Actualiser l’état|Paramètres|État du système|Arrêter|Prêt|Enregistrer|Installation de PowerCleaner|Langue :|Dossier d’installation :|Parcourir...|Lancer PowerCleaner|Installer|Terminer|Installation terminée",
+            "es|Español|Análisis completo|Analizar carpeta|Inicio automático|Vigilancia|Cuarentena|Limpiar Temp|Actualizar estado|Ajustes|Estado del sistema|Detener|Listo|Guardar|Instalador de PowerCleaner|Idioma:|Carpeta de instalación:|Examinar...|Iniciar PowerCleaner|Instalar|Finalizar|Instalación completada",
+            "it|Italiano|Scansione completa|Scansiona cartella|Avvio automatico|Monitoraggio|Quarantena|Pulisci Temp|Aggiorna stato|Impostazioni|Stato del sistema|Ferma|Pronto|Salva|Installazione di PowerCleaner|Lingua:|Cartella di installazione:|Sfoglia...|Avvia PowerCleaner|Installa|Fine|Installazione completata",
+            "pt|Português|Verificação completa|Verificar pasta|Inicialização|Monitoramento|Quarentena|Limpar Temp|Atualizar estado|Configurações|Saúde do sistema|Parar|Pronto|Salvar|Instalador do PowerCleaner|Idioma:|Pasta de instalação:|Procurar...|Executar PowerCleaner|Instalar|Concluir|Instalação concluída",
+            "pl|Polski|Pełne skanowanie|Skanuj folder|Autostart|Monitorowanie|Kwarantanna|Wyczyść Temp|Odśwież stan|Ustawienia|Stan systemu|Zatrzymaj|Gotowy|Zapisz|Instalator PowerCleaner|Język:|Folder instalacji:|Przeglądaj...|Uruchom PowerCleaner|Zainstaluj|Zakończ|Instalacja zakończona",
+            "nl|Nederlands|Volledige scan|Map scannen|Opstartitems|Bewaking|Quarantaine|Temp opschonen|Status vernieuwen|Instellingen|Systeemstatus|Stoppen|Gereed|Opslaan|PowerCleaner-installatie|Taal:|Installatiemap:|Bladeren...|PowerCleaner starten|Installeren|Voltooien|Installatie voltooid",
+            "cs|Čeština|Úplná kontrola|Zkontrolovat složku|Po spuštění|Sledování|Karanténa|Vyčistit Temp|Obnovit stav|Nastavení|Stav systému|Zastavit|Připraveno|Uložit|Instalace PowerCleaner|Jazyk:|Instalační složka:|Procházet...|Spustit PowerCleaner|Instalovat|Dokončit|Instalace dokončena",
+            "sv|Svenska|Fullständig genomsökning|Sök i mapp|Autostart|Övervakning|Karantän|Rensa Temp|Uppdatera status|Inställningar|Systemhälsa|Stoppa|Redo|Spara|PowerCleaner-installation|Språk:|Installationsmapp:|Bläddra...|Starta PowerCleaner|Installera|Slutför|Installationen är klar",
+            "ro|Română|Scanare completă|Scanează dosar|Pornire automată|Monitorizare|Carantină|Curăță Temp|Actualizează starea|Setări|Starea sistemului|Oprește|Gata|Salvează|Instalare PowerCleaner|Limbă:|Dosar de instalare:|Răsfoire...|Pornește PowerCleaner|Instalează|Finalizare|Instalare finalizată",
+            "tr|Türkçe|Tam tarama|Klasör tara|Başlangıç|İzleme|Karantina|Temp temizle|Durumu yenile|Ayarlar|Sistem durumu|Durdur|Hazır|Kaydet|PowerCleaner Kurulumu|Dil:|Kurulum klasörü:|Gözat...|PowerCleaner’ı çalıştır|Kur|Bitir|Kurulum tamamlandı",
+            "zh|中文|全盘扫描|扫描文件夹|启动项|实时监控|隔离区|清理临时文件|刷新状态|设置|系统状况|停止|就绪|保存|PowerCleaner 安装程序|语言：|安装文件夹：|浏览...|运行 PowerCleaner|安装|完成|安装完成",
+            "ja|日本語|フルスキャン|フォルダーをスキャン|自動起動|監視|隔離|Temp を削除|状態を更新|設定|システムの状態|停止|準備完了|保存|PowerCleaner セットアップ|言語:|インストール先:|参照...|PowerCleaner を起動|インストール|完了|インストールが完了しました",
+            "ko|한국어|전체 검사|폴더 검사|시작 프로그램|실시간 감시|격리|Temp 정리|상태 새로고침|설정|시스템 상태|중지|준비됨|저장|PowerCleaner 설치|언어:|설치 폴더:|찾아보기...|PowerCleaner 실행|설치|마침|설치 완료"
+        };
+
+        public static string[] Names()
+        {
+            string[] names = new string[rows.Length + 2];
+            names[0] = "Русский";
+            names[1] = "English";
+            for (int i = 0; i < rows.Length; i++) names[i + 2] = rows[i].Split('|')[1];
+            return names;
+        }
+
+        public static int Detect()
+        {
+            string code = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            if (code == "ru") return 0;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (rows[i].StartsWith(code + "|")) return i + 2;
+            }
+            return 1;
+        }
+
+        public static string Get(int lang, string ru, string en)
+        {
+            if (lang == 0) return ru;
+            int k = Array.IndexOf(keys, en);
+            if (lang < 2 || lang >= rows.Length + 2 || k < 0) return en;
+            return rows[lang - 2].Split('|')[k + 2];
+        }
+    }
+
     class SetupForm : Form
     {
         readonly Color accent = Color.FromArgb(46, 204, 113);
@@ -56,7 +112,8 @@ namespace PowerCleanerSetup
         Button browse, action;
         CheckBox launch;
         ProgressBar progress;
-        bool done, busy, english;
+        bool done, busy;
+        int lang;
         string installDir;
 
         public SetupForm()
@@ -77,7 +134,7 @@ namespace PowerCleanerSetup
             langLabel = MakeLabel(22, 58, 130, 22);
             language = new ComboBox();
             language.DropDownStyle = ComboBoxStyle.DropDownList;
-            language.Items.AddRange(new object[] { "Русский", "English" });
+            language.Items.AddRange(Tr.Names());
             language.SetBounds(160, 55, 160, 25);
 
             hint = MakeLabel(22, 92, 300, 20);
@@ -119,25 +176,30 @@ namespace PowerCleanerSetup
             Controls.AddRange(new Control[] { language, pathBox, launch });
 
             language.SelectedIndexChanged += delegate(object s, EventArgs e) { ApplyLanguage(); };
-            language.SelectedIndex = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? 0 : 1;
-        }
+            language.SelectedIndex = Tr.Detect();
 
-        bool English
-        {
-            get { return english; }
+            Opacity = 0;
+            System.Windows.Forms.Timer fade = new System.Windows.Forms.Timer();
+            fade.Interval = 15;
+            fade.Tick += delegate(object s, EventArgs e)
+            {
+                Opacity = Math.Min(1.0, Opacity + 0.05);
+                if (Opacity >= 1.0) fade.Dispose();
+            };
+            Shown += delegate(object s, EventArgs e) { fade.Start(); };
         }
 
         string T(string ru, string en)
         {
-            return English ? en : ru;
+            return Tr.Get(lang, ru, en);
         }
 
         void ApplyLanguage()
         {
-            english = language.SelectedIndex == 1;
+            lang = language.SelectedIndex;
             Text = T("Установщик PowerCleaner", "PowerCleaner Setup");
             title.Text = Text;
-            Text += " 0.2.0-beta-20261227";
+            Text += " 0.4.0-beta-20261230";
             langLabel.Text = T("Язык:", "Language:");
             hint.Text = T("Папка установки:", "Install folder:");
             browse.Text = T("Обзор...", "Browse...");
@@ -305,7 +367,7 @@ namespace PowerCleanerSetup
             using (RegistryKey k = root.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PowerCleaner"))
             {
                 k.SetValue("DisplayName", "PowerCleaner");
-                k.SetValue("DisplayVersion", "0.2.0-beta-20261227");
+                k.SetValue("DisplayVersion", "0.4.0-beta-20261230");
                 k.SetValue("Publisher", "X-TRERA");
                 k.SetValue("InstallLocation", dir);
                 k.SetValue("DisplayIcon", icon);
