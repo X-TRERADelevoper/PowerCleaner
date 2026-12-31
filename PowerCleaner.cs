@@ -19,9 +19,9 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("PowerCleaner")]
 [assembly: System.Reflection.AssemblyProduct("PowerCleaner")]
 [assembly: System.Reflection.AssemblyCompany("X-TRERA")]
-[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.4.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.4.0-beta-20261230")]
+[assembly: System.Reflection.AssemblyVersion("0.5.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.5.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.5.0-beta-20261231-NYUP")]
 
 namespace PowerCleanerApp
 {
@@ -773,6 +773,154 @@ namespace PowerCleanerApp
         }
     }
 
+    static class Holiday
+    {
+        public static readonly DateTime NewYear = new DateTime(2027, 1, 1);
+        public static bool Celebrated;
+
+        public static bool Season
+        {
+            get { return DateTime.Now >= new DateTime(2026, 12, 1) && DateTime.Now < new DateTime(2027, 1, 15); }
+        }
+    }
+
+    abstract class Animated : Control
+    {
+        readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+        protected int Frame;
+
+        protected Animated(int interval)
+        {
+            DoubleBuffered = true;
+            timer.Interval = interval;
+            timer.Tick += delegate(object s, EventArgs e) { Frame++; Step(); Invalidate(); };
+            timer.Start();
+        }
+
+        protected virtual void Step() { }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) timer.Dispose();
+            base.Dispose(disposing);
+        }
+
+        protected void Snow(Graphics g, int count)
+        {
+            Color color = Settings.Light ? Color.FromArgb(120, 170, 220) : Color.White;
+            using (Brush b = new SolidBrush(Color.FromArgb(170, color)))
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    int size = 2 + i % 3;
+                    float x = (i * 97 % Math.Max(1, Width)) + 6F * (float)Math.Sin((Frame + i * 11) / 18.0);
+                    float y = (i * 53 + Frame * (1 + i % 3) / 2F) % Math.Max(1, Height);
+                    g.FillEllipse(b, x, y, size, size);
+                }
+            }
+        }
+
+        protected void Light(Graphics g, float x, float y, int index)
+        {
+            Color[] colors = new Color[] { Color.OrangeRed, Color.Gold, Color.DeepSkyBlue, Color.Violet };
+            Color c = colors[index % colors.Length];
+            bool on = (Frame / 8 + index) % 3 != 0;
+            using (Brush glow = new SolidBrush(Color.FromArgb(on ? 70 : 0, c))) g.FillEllipse(glow, x - 6, y - 6, 12, 12);
+            using (Brush b = new SolidBrush(on ? c : Color.FromArgb(90, c))) g.FillEllipse(b, x - 3, y - 3, 7, 7);
+        }
+    }
+
+    // Гирлянда, снег и таймер до Нового года.
+    class CountdownBar : Animated
+    {
+        public CountdownBar() : base(50) { Cursor = Cursors.Hand; }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            Snow(e.Graphics, 25);
+            for (int i = 0; i * 34 < Width; i++) Light(e.Graphics, i * 34 + 10, 6 + 3 * (i % 2), i);
+            TimeSpan left = Holiday.NewYear - DateTime.Now;
+            string text = left.Ticks > 0
+                ? L.T("До Нового года: ", "New Year in: ") + left.Days + L.T(" д ", " d ") +
+                  left.Hours.ToString("00") + ":" + left.Minutes.ToString("00") + ":" + left.Seconds.ToString("00")
+                : L.T("С Новым 2027 годом!", "Happy New Year 2027!");
+            using (Font f = new Font("Segoe UI", 12F, FontStyle.Bold))
+                TextRenderer.DrawText(e.Graphics, text, f, new Rectangle(0, 14, Width, Height - 14), ForeColor,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        }
+    }
+
+    class Tree : Animated
+    {
+        public Tree() : base(60) { }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            Snow(e.Graphics, 30);
+            int mid = Width / 2;
+            using (Brush trunk = new SolidBrush(Color.SaddleBrown)) e.Graphics.FillRectangle(trunk, mid - 7, 108, 14, 16);
+            using (Brush green = new SolidBrush(Color.FromArgb(30, 140, 80)))
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    int top = 16 + i * 26, half = 28 + i * 13;
+                    e.Graphics.FillPolygon(green, new Point[] { new Point(mid, top), new Point(mid + half, top + 44), new Point(mid - half, top + 44) });
+                }
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                int row = i / 4;
+                Light(e.Graphics, mid - 26 - row * 9 + (i % 4) * (17 + row * 6), 50 + row * 27 + (i % 2) * 4, i);
+            }
+            Light(e.Graphics, mid, 14, 1);
+        }
+    }
+
+    // Салют на весь экран. Закрывается щелчком или сам через 30 секунд.
+    class Fireworks : Animated
+    {
+        public Fireworks() : base(30)
+        {
+            Click += delegate(object s, EventArgs e) { Dispose(); };
+        }
+
+        protected override void Step()
+        {
+            if (Frame > 1000) BeginInvoke((MethodInvoker)delegate { Dispose(); });
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.Clear(Color.FromArgb(6, 10, 28));
+            Color[] colors = new Color[] { Color.OrangeRed, Color.Gold, Color.DeepSkyBlue, Color.Violet, Color.LimeGreen };
+            for (int n = 0; n < 7; n++)
+            {
+                int time = (Frame + n * 17) % 70;
+                int round = (Frame + n * 17) / 70;
+                Random random = new Random(n * 1000 + round);
+                float x = random.Next(60, Math.Max(61, Width - 60));
+                float y = random.Next(50, Math.Max(51, Height - 100));
+                using (Brush b = new SolidBrush(Color.FromArgb(Math.Max(0, 255 - time * 3), colors[random.Next(colors.Length)])))
+                {
+                    for (int i = 0; i < 48; i++)
+                    {
+                        double a = i * Math.PI / 24;
+                        double r = (1 - Math.Exp(-time / 18.0)) * (i % 2 == 0 ? 120 : 75);
+                        e.Graphics.FillEllipse(b, x + (float)(r * Math.Cos(a)), y + (float)(r * Math.Sin(a)) + time * time / 100F, 5, 5);
+                    }
+                }
+            }
+            Snow(e.Graphics, 80);
+            float size = Math.Min(1F, Frame / 40F) * 36F + (float)Math.Sin(Frame / 10.0) + 2F;
+            using (Font f = new Font("Segoe UI", size, FontStyle.Bold))
+                TextRenderer.DrawText(e.Graphics, L.T("С Новым 2027 годом!", "Happy New Year 2027!"), f, ClientRectangle,
+                    Color.Gold, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        }
+    }
+
     class MainForm : Form
     {
         readonly Color accent = Color.FromArgb(46, 204, 113);
@@ -802,7 +950,7 @@ namespace PowerCleanerApp
         public MainForm()
         {
             Settings.Load();
-            Text = "PowerCleaner 0.4.0-beta-20261230";
+            Text = "PowerCleaner 0.5.0-beta-20261231-NYUP";
             ClientSize = new Size(1040, 660);
             MinimumSize = new Size(1056, 600);
             BackColor = back;
@@ -819,7 +967,7 @@ namespace PowerCleanerApp
             Label logo = MakeLabel(side, "PowerCleaner", 18, 20, 200, 40, 17F, accent);
             logo.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
 
-            MakeLabel(side, "0.4.0-beta-20261230", 20, 58, 195, 18, 8F, Color.Gray);
+            MakeLabel(side, "0.5.0-beta-20261231-NYUP", 20, 58, 195, 18, 8F, Color.Gray);
             Nav(side, L.T("Полная проверка", "Full scan"), 80, OnFull, true);
             Nav(side, L.T("Проверить папку", "Scan folder"), 132, OnScan, false);
             Nav(side, L.T("Автозапуск", "Autorun"), 184, OnAutorun, false);
@@ -925,7 +1073,7 @@ namespace PowerCleanerApp
             splash.ForeColor = fore;
             splash.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
             splash.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            splash.Finished = SlideMenu;
+            splash.Finished = delegate { SlideMenu(); StartHoliday(); };
             Controls.Add(splash);
             splash.BringToFront();
             Opacity = 0;
@@ -1173,6 +1321,44 @@ namespace PowerCleanerApp
                 if (done) timer.Dispose();
             };
             timer.Start();
+        }
+
+        void StartHoliday()
+        {
+            if (!Holiday.Season) return;
+            CountdownBar bar = new CountdownBar();
+            bar.ForeColor = fore;
+            bar.SetBounds(content.Width - 500, 4, 480, 46);
+            bar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            bar.Click += delegate(object s, EventArgs e) { Celebrate(); };
+            content.Controls.Add(bar);
+            bar.BringToFront();
+
+            Tree tree = new Tree();
+            tree.SetBounds(10, 492, 200, 132);
+            side.Controls.Add(tree);
+
+            System.Windows.Forms.Timer watch = new System.Windows.Forms.Timer();
+            watch.Interval = 500;
+            watch.Tick += delegate(object s, EventArgs e)
+            {
+                bar.ForeColor = fore;
+                DateTime now = DateTime.Now;
+                if (Holiday.Celebrated || now < Holiday.NewYear || now >= Holiday.NewYear.AddDays(1)) return;
+                Holiday.Celebrated = true;
+                Celebrate();
+            };
+            FormClosed += delegate(object s, FormClosedEventArgs e) { watch.Dispose(); };
+            watch.Start();
+        }
+
+        void Celebrate()
+        {
+            Fireworks show = new Fireworks();
+            show.SetBounds(0, 0, ClientSize.Width, ClientSize.Height);
+            show.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            Controls.Add(show);
+            show.BringToFront();
         }
 
         void RefreshHealth()
