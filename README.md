@@ -1,4 +1,4 @@
-![Демо работы](assets/demo.gif)
+![Демо работы](assets/cover.gif)
 # 🎄 PowerCleaner
 
 **Happy New Year 2027!** ❄️
