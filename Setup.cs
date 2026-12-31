@@ -11,12 +11,6 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyTitle("PowerCleaner Setup")]
-[assembly: System.Reflection.AssemblyProduct("PowerCleaner")]
-[assembly: System.Reflection.AssemblyCompany("X-TRERA")]
-[assembly: System.Reflection.AssemblyVersion("0.5.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.5.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.5.0-beta-20261231-NYUP")]
 
 namespace PowerCleanerSetup
 {

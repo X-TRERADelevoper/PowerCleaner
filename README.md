@@ -1,4 +1,3 @@
-![PowerCleaner](cover.png)
 # 🎄 PowerCleaner
 
 **Happy New Year 2027!** ❄️
@@ -35,6 +34,12 @@ To build, just run `build.bat`. It uses the C# compiler that comes with .NET, so
 This is not a replacement for Windows Defender or any real antivirus. The detection is pretty basic: hashes and a few heuristics. It can flag clean files and miss bad ones, so check the path before you quarantine anything.
 
 Found a bug? Open an issue.
+
+## Code Signing
+
+Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+See the [code signing policy](CODE_SIGNING_POLICY.md). The application is not approved yet, so current releases are unsigned.
 
 ## Credits
 

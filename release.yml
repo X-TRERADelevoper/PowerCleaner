@@ -1,0 +1,97 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  # Replace after SignPath approves the project. Signing is skipped until then.
+  SIGNPATH_ORG_ID: 'REPLACE_WITH_ORGANIZATION_ID'
+  CSC: 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+  COMMON: '/nologo /codepage:65001 /platform:x64 /optimize+ /target:winexe /win32manifest:app.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build application and uninstaller
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          $c = $env:COMMON -split ' '
+          & $env:CSC $c /win32icon:powercleaner.ico /out:out\PowerCleaner.exe PowerCleaner.cs AssemblyInfo.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & $env:CSC $c /define:UNINSTALL /win32icon:Delete.ico /out:out\Uninstall.exe Uninstall.cs AssemblyInfo.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Upload unsigned binaries
+        id: unsigned_app
+        uses: actions/upload-artifact@v6
+        with:
+          name: unsigned-app
+          path: out/*.exe
+          if-no-files-found: error
+
+      - name: Sign application and uninstaller
+        if: env.SIGNPATH_ORG_ID != 'REPLACE_WITH_ORGANIZATION_ID'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORG_ID }}
+          project-slug: powercleaner
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned_app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-app
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          if (Test-Path signed-app) { Copy-Item signed-app\*.exe out\ -Force }
+          New-Item -ItemType Directory setup | Out-Null
+          $c = $env:COMMON -split ' '
+          & $env:CSC $c /define:SETUP /win32icon:powercleaner.ico "/resource:out\PowerCleaner.exe,PowerCleaner.exe" "/resource:powercleaner.ico,powercleaner.ico" "/resource:out\Uninstall.exe,Uninstall.exe" /out:setup\PowerCleanerSetup.exe Setup.cs AssemblyInfo.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Upload unsigned installer
+        id: unsigned_setup
+        uses: actions/upload-artifact@v6
+        with:
+          name: unsigned-setup
+          path: setup/PowerCleanerSetup.exe
+          if-no-files-found: error
+
+      - name: Sign installer
+        if: env.SIGNPATH_ORG_ID != 'REPLACE_WITH_ORGANIZATION_ID'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORG_ID }}
+          project-slug: powercleaner
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned_setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-setup
+
+      - name: Save signed files
+        if: env.SIGNPATH_ORG_ID != 'REPLACE_WITH_ORGANIZATION_ID'
+        uses: actions/upload-artifact@v6
+        with:
+          name: signed-release
+          path: |
+            signed-app/*.exe
+            signed-setup/*.exe
+          if-no-files-found: error
+
+      - name: Show SHA-256
+        shell: pwsh
+        run: Get-ChildItem setup, signed-setup -Filter *.exe -ErrorAction SilentlyContinue | Get-FileHash -Algorithm SHA256 | Format-List
