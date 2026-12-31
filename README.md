@@ -1,3 +1,4 @@
+![PowerCleaner](cover.png)
 # 🎄 PowerCleaner
 
 **Happy New Year 2027!** ❄️
