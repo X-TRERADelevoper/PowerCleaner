@@ -1,3 +1,4 @@
+<img width="1280" height="640" alt="NewYear@1x" src="https://github.com/user-attachments/assets/acfaba82-0185-4033-81c3-8820ab434db5" />
 # 🎄 PowerCleaner
 
 **Happy New Year 2027!** ❄️
