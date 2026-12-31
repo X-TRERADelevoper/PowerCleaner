@@ -1,5 +1,4 @@
-<img width="1280" height="640" alt="cover
-" src="https://github.com/user-attachments/assets/acfaba82-0185-4033-81c3-8820ab434db5" />
+![Демо работы](assets/demo.gif)
 # 🎄 PowerCleaner
 
 **Happy New Year 2027!** ❄️
