@@ -193,7 +193,7 @@ namespace PowerCleanerSetup
             lang = language.SelectedIndex;
             Text = T("Установщик PowerCleaner", "PowerCleaner Setup");
             title.Text = Text;
-            Text += " 0.5.0-beta-20261231-NYUP";
+            Text += " 0.5.1-beta-20270101";
             langLabel.Text = T("Язык:", "Language:");
             hint.Text = T("Папка установки:", "Install folder:");
             browse.Text = T("Обзор...", "Browse...");
@@ -361,7 +361,7 @@ namespace PowerCleanerSetup
             using (RegistryKey k = root.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PowerCleaner"))
             {
                 k.SetValue("DisplayName", "PowerCleaner");
-                k.SetValue("DisplayVersion", "0.5.0-beta-20261231-NYUP");
+                k.SetValue("DisplayVersion", "0.5.1-beta-20270101");
                 k.SetValue("Publisher", "X-TRERA");
                 k.SetValue("InstallLocation", dir);
                 k.SetValue("DisplayIcon", icon);

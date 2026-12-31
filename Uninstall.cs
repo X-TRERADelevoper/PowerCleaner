@@ -1,8 +1,9 @@
-﻿using System;
+using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
@@ -13,6 +14,22 @@ namespace PowerCleanerUninstall
         [STAThread]
         static void Main()
         {
+            WindowsPrincipal p = new WindowsPrincipal(WindowsIdentity.GetCurrent());
+            if (!p.IsInRole(WindowsBuiltInRole.Administrator))
+            {
+                try
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo(Application.ExecutablePath);
+                    psi.UseShellExecute = true;
+                    psi.Verb = "runas";
+                    Process.Start(psi);
+                }
+                catch (Win32Exception)
+                {
+                    MessageBox.Show("Для удаления нужны права администратора.", "PowerCleaner");
+                }
+                return;
+            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new UninstallForm());
@@ -27,14 +44,10 @@ namespace PowerCleanerUninstall
         Button action;
         bool done;
 
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        static extern bool MoveFileEx(string existing, string target, int flags);
-        const int DelayUntilReboot = 4;
-
         public UninstallForm()
         {
             Text = "Удаление PowerCleaner";
-            ClientSize = new Size(480, 230);
+            ClientSize = new Size(480, 220);
             BackColor = Color.Black;
             ForeColor = Color.White;
             Font = new Font("Segoe UI", 9F);
@@ -51,28 +64,30 @@ namespace PowerCleanerUninstall
 
             status = new Label();
             status.Text = "Программа будет удалена с этого компьютера.";
-            status.SetBounds(22, 60, 440, 40);
+            status.SetBounds(22, 65, 440, 25);
 
             removeData = new CheckBox();
             removeData.Text = "Удалить также карантин, базу hashes.txt и whitelist.txt";
             removeData.Checked = true;
-            removeData.SetBounds(22, 108, 440, 25);
+            removeData.SetBounds(22, 100, 440, 25);
 
             action = new Button();
             action.Text = "Удалить";
             action.FlatStyle = FlatStyle.Flat;
             action.BackColor = accent;
             action.ForeColor = Color.Black;
-            action.SetBounds(175, 155, 130, 36);
+            action.SetBounds(175, 145, 130, 36);
             action.Click += OnAction;
 
             Label sign = new Label();
             sign.Text = "сделано X-TRERA";
             sign.ForeColor = Color.Gray;
+            sign.Font = new Font("Segoe UI", 7.5F);
             sign.TextAlign = ContentAlignment.BottomRight;
-            sign.SetBounds(330, 205, 142, 20);
+            sign.SetBounds(340, 195, 132, 18);
 
             Controls.AddRange(new Control[] { title, status, removeData, action, sign });
+            FormClosed += OnClosedForm;
         }
 
         void OnAction(object sender, EventArgs e)
@@ -81,29 +96,33 @@ namespace PowerCleanerUninstall
             action.Enabled = false;
             try
             {
-                foreach (Process p in Process.GetProcessesByName("PowerCleaner"))
-                {
-                    p.Kill();
-                    p.WaitForExit(5000);
-                }
+                KillProcesses();
                 RemoveShortcuts();
-                RemoveFiles();
                 using (RegistryKey root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
                 {
                     root.DeleteSubKeyTree("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PowerCleaner", false);
                 }
                 done = true;
                 removeData.Enabled = false;
+                status.Text = "Удаление завершено";
                 status.ForeColor = accent;
-                status.Text = "Удаление завершено. Временная копия удалителя исчезнет после перезагрузки.";
                 action.Text = "Готово";
             }
             catch (Exception ex)
             {
-                status.ForeColor = Color.OrangeRed;
                 status.Text = "Ошибка: " + ex.Message;
+                status.ForeColor = Color.OrangeRed;
             }
             action.Enabled = true;
+        }
+
+        static void KillProcesses()
+        {
+            foreach (Process p in Process.GetProcessesByName("PowerCleaner"))
+            {
+                p.Kill();
+                p.WaitForExit(5000);
+            }
         }
 
         static void RemoveShortcuts()
@@ -114,43 +133,33 @@ namespace PowerCleanerUninstall
             if (Directory.Exists(menu)) Directory.Delete(menu, true);
         }
 
-        // Удаляются только файлы PowerCleaner: чужие файлы в папке не затрагиваются.
-        void RemoveFiles()
+        void OnClosedForm(object sender, FormClosedEventArgs e)
         {
-            string dir = AppDomain.CurrentDomain.BaseDirectory;
-            string[] program = new string[] { "PowerCleaner.exe", "powercleaner.ico", "settings.ini" };
-            foreach (string name in program) File.Delete(Path.Combine(dir, name));
+            if (!done) return;
+            string dir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+
+            // Удаляются только файлы PowerCleaner: чужое в выбранной папке не пострадает.
+            string cmd = "choice /t 3 /d y /n >nul";
+            cmd += Del(dir, "PowerCleaner.exe") + Del(dir, "powercleaner.ico") + Del(dir, "Uninstall.exe");
             if (removeData.Checked)
             {
-                string[] data = new string[] { "hashes.txt", "whitelist.txt", "powercleaner.log" };
-                foreach (string name in data) File.Delete(Path.Combine(dir, name));
-                string quarantine = Path.Combine(dir, "Quarantine");
-                if (Directory.Exists(quarantine))
-                {
-                    foreach (string f in Directory.GetFiles(quarantine, "*.quarantine")) File.Delete(f);
-                    foreach (string f in Directory.GetFiles(quarantine, "*.meta")) File.Delete(f);
-                    if (Directory.GetFileSystemEntries(quarantine).Length == 0) Directory.Delete(quarantine);
-                }
+                cmd += Del(dir, "hashes.txt") + Del(dir, "whitelist.txt") + Del(dir, "powercleaner.log");
+                cmd += Del(dir, "Quarantine\\*.quarantine") + Del(dir, "Quarantine\\*.meta");
+                cmd += " & rmdir \"" + Path.Combine(dir, "Quarantine") + "\"";
             }
-            RemoveSelf(dir);
+            cmd += " & rmdir \"" + dir + "\"";
+
+            ProcessStartInfo psi = new ProcessStartInfo(
+                Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/d /s /c \"" + cmd + "\"");
+            psi.CreateNoWindow = true;
+            psi.UseShellExecute = false;
+            psi.WorkingDirectory = Environment.SystemDirectory;
+            Process.Start(psi);
         }
 
-        // Работающий exe нельзя удалить, но можно переместить и удалить при перезагрузке.
-        static void RemoveSelf(string dir)
+        static string Del(string dir, string name)
         {
-            string self = Application.ExecutablePath;
-            string moved = Path.Combine(Path.GetTempPath(), "pc-uninstall-" + Guid.NewGuid().ToString("N") + ".tmp");
-            Environment.CurrentDirectory = Environment.SystemDirectory;
-            try { File.Move(self, moved); }
-            catch (IOException)
-            {
-                moved = self + ".old";
-                File.Delete(moved);
-                File.Move(self, moved);
-            }
-            MoveFileEx(moved, null, DelayUntilReboot);
-            string folder = dir.TrimEnd('\\');
-            if (Directory.GetFileSystemEntries(folder).Length == 0) Directory.Delete(folder);
+            return " & del /f /q \"" + Path.Combine(dir, name) + "\"";
         }
     }
 }
